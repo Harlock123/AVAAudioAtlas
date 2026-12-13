@@ -1,0 +1,88 @@
+# AGENTS.md
+
+Notes for anyone, human or AI agent, changing this code. `README.md` covers features and keys.
+
+## What this is
+
+Omarchy Radio Atlas (Akshar Patel's QML plugin: a globe of Radio Browser stations) as a desktop app
+in C# on .NET 10 and Avalonia 12, for Windows, macOS and Linux on x64 and ARM, with AVAOmarchyAMP's
+audio engine. It ships as one self-contained executable per platform.
+
+## Commands
+
+```bash
+dotnet build AVAAudioAtlas.slnx -warnaserror
+dotnet test AVAAudioAtlas.slnx                      # headless, offline (Fixtures/ is a saved Radio Browser)
+AUDIOATLAS_LIVE=1 dotnet test AVAAudioAtlas.slnx    # LiveTests: real Radio Browser, a real stream, the outputs
+dotnet run --project src/AudioAtlas.App
+ALSOFT_DRIVERS=null dotnet run --project src/AudioAtlas.App   # silently (OpenAL's null backend)
+docs/manual/build.sh                                # pictures (WindowTests with MANUAL_SHOTS), then .docx and .pdf
+```
+
+## Layout
+
+- `src/AudioAtlas.Core`: no UI, no audio device.
+  - `Station` (Radio Browser JSON in, our own JSON out; cleaned and bounded; 0,0 is no position),
+    `StationText` (cleaning, `Join`, tags, `TrackParts` with Radio Atlas's station-prefix rule).
+  - `RadioBrowser`: world (500 with positions), world pages (offset), country (150), search (name,
+    country/countrycode, tag in parallel; `Incomplete` when some fail), random (avoiding recent), click
+    counts; each request falls back across servers.
+  - `WorldMap` (the embedded Natural Earth GeoJSON from Radio Atlas: `Detailed` 1:50m for hit tests,
+    centres and estimates, `World` 1:110m drawn when zoomed out; `CountryAt`, `Centre`, `Estimate`),
+    `Globe`/`GlobeView`/`RingCap` (orthographic projection, unproject, culling, drag, flick and coast
+    constants, `NearestVisible`), `CountryNames` (`country-search.json`).
+  - `Regions` (US states and Canadian provinces, Natural Earth admin-1, `states.json`; `Find` reads
+    Radio Browser's free-text state: names, postal codes, "City, ST", accents).
+  - `Catalog` (`Combine`, `OnTheMap` in priority order, `Place`: a published position unless
+    `WorldMap.IsFarOutside` its country, else an estimate in its state, else its country; local `Search`,
+    `Window`: the 500-station queue), `AtlasSettings` and `AtlasPaths` (settings JSON; an unreadable
+    file is copied aside, never overwritten silently), `StationCache` (world and per-country lists,
+    fresh 12 h), `Favicons` (logos: public addresses only via `ConnectCallback`, 1 MB, image magic).
+  - Copied from AVAOmarchyAMP: `Equalizer`, `TimeStretcher`, `PlaylistFiles`, `Programs`,
+    `ThemePalette`, `BuiltInThemes`; `YtDlp` trimmed to resolving; `Playlist` cut to its extensions.
+- `src/AudioAtlas.Audio`: AVAOmarchyAMP's `OmarchyAmp.Audio`, copied (fix both). The one addition:
+  `OpenAlPlayer.CreateOrSilent(deviceName)` and `OutputDevices()` for the output picker.
+- `src/AudioAtlas.App` (assembly `AVAAudioAtlas`): `Controls/GlobeControl` (all globe drawing and
+  pointer handling, Radio Atlas's `Globe.qml` in C#), `ViewModels/MainViewModel` (lists, search,
+  countries, playing, favourites, outputs), `Views/MainWindow` (layout, keys, menus),
+  `Views/AtlasStyles.axaml`, `Services/ThemeService` (copied from AVAOmarchyAMP), `App.ApplyAtlasColors`.
+- `tests/AudioAtlas.Tests`: `CoreTests` (everything in Core), `WindowTests` (the one headless test:
+  the real window against `FakeRadioBrowser`, and the guide's pictures when `MANUAL_SHOTS` is set),
+  `LiveTests` (skipped unless `AUDIOATLAS_LIVE=1`).
+
+## Rules that keep it working
+
+- **Never block the UI thread on the network.** Radio Browser, logos and stream opening are awaited;
+  `_listCts` cancels a list load that a newer one replaced, and `_generation` discards a station that
+  finished connecting after the user picked another (as in AVAOmarchyAMP). Keep both checks.
+- **No DispatcherTimer in the view model.** Avalonia's headless platform fires repeating timers only
+  once; the player refresh, search debounce and save debounce are `Task.Delay` loops (`TickLoop`,
+  `DelayThen`), which work the same in the app and the tests.
+- **The globe draws from projections each frame.** One `GlobeView` per frame; countries go into one
+  fill and one coast `StreamGeometry` (NonZero fill, or overlapping dots and limb-closed rings show
+  holes), dots into eight depth buckets. Keep it to a handful of draw calls: thousands of signals redraw
+  on every drag frame. A ring crossing the limb is closed along the edge the short way (`Ring`).
+- **Animations run on `RequestAnimationFrame`** (zoom 180 ms, focus glide 420 ms, coasting); a stalled
+  frame (over 0.1 s) ends coasting rather than jumping.
+- **Station text is community supplied.** Show it as text only; `Station` bounds every field and
+  accepts only http(s) addresses and UUID-shaped ids.
+- **Logos never reach private addresses**: `Favicons.IsPublic` is checked in the connect callback
+  (so redirects are covered) and proxies are off for that client. Don't route logo downloads elsewhere.
+- **Positions are checked, not trusted.** `IsFarOutside` sets aside a position on another country's
+  land more than 2° beyond the listed country, or in open sea more than 20° (the map leaves out small
+  islands such as the Azores). Estimated stations draw as hollow rings and say why in the tooltip
+  (`Station.LocationNote`); keep both, so a placed dot is never mistaken for a real position.
+- **Saved positions are published ones only.** Estimates are made again from the station id
+  (`WorldMap.Estimate`, deterministic), so never persist `EstimatedLocation` stations' coordinates.
+- **Any window shape.** `MainWindow.Fit` (on every size change) stacks the list under the globe below
+  700 px wide or when much taller than wide, narrows the list column (390 down to 300) otherwise, and
+  hides the title under 520 px. `WindowTests` checks the output button stays on screen at a tiled size;
+  keep new controls inside that.
+- **Colours** come from the `Amp*` brushes (ThemeService) and `Atlas*` ones (`App.ApplyAtlasColors`);
+  the globe takes `GlobeColors.For(palette)`. Don't hard-code colours in XAML.
+- **The audio project is a copy.** Change AVAOmarchyAMP's too, or note why they differ.
+- **Windows x64/x86 OpenAL**: `Directory.Build.targets` swaps in the MinGW OpenAL Soft builds from
+  `src/AudioAtlas.Audio/native` so the Visual C++ runtime isn't needed.
+- Package versions are central (`Directory.Packages.props`). Fixtures are real Radio Browser answers
+  trimmed to the fields used; refresh them with the same queries if the shape changes.
+- When a feature changes, update `README.md` and `docs/manual/build.js`, and run `docs/manual/build.sh`.

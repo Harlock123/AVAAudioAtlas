@@ -1,0 +1,198 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:AudioAtlas.App.ViewModels"
+        xmlns:c="using:AudioAtlas.App.Controls"
+        x:Class="AudioAtlas.App.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="AVAAudioAtlas"
+        Icon="avares://AVAAudioAtlas/Assets/atlas.ico"
+        Width="1180" Height="760" MinWidth="360" MinHeight="420"
+        FontFamily="{StaticResource MonoFont}"
+        Background="{DynamicResource AmpBackground}"
+        Foreground="{DynamicResource AmpForeground}">
+  <Window.Resources>
+    <!-- Transport (filled, PathIcon) -->
+    <StreamGeometry x:Key="IconPrev">M6,5 H8 V19 H6 Z M20,5 V19 L9,12 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconPlay">M7,4 V20 L20,12 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconPause">M6,5 H10 V19 H6 Z M14,5 H18 V19 H14 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconStop">M6,6 H18 V18 H6 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconNext">M16,5 H18 V19 H16 Z M4,5 V19 L15,12 Z</StreamGeometry>
+    <!-- Line icons (stroked Path) -->
+    <StreamGeometry x:Key="IconShuffle">M3,7 H7 C12,7 12,17 17,17 H21 M3,17 H7 C9,17 10,15.5 10.8,14 M13.2,10 C14,8.5 15,7 17,7 H21 M18,4 L21,7 L18,10 M18,14 L21,17 L18,20</StreamGeometry>
+    <StreamGeometry x:Key="IconTheme">M12,3 A9,9 0 1 0 12,21 A9,9 0 1 0 12,3 Z M12,3 V21 M12,7 H19 M12,11 H21 M12,15 H20 M12,19 H17</StreamGeometry>
+    <StreamGeometry x:Key="IconStar">M12,3 L14.6,8.9 L21,9.5 L16.2,13.8 L17.6,20.1 L12,16.8 L6.4,20.1 L7.8,13.8 L3,9.5 L9.4,8.9 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconSpeaker">M4,9 H8 L13,5 V19 L8,15 H4 Z M16.5,8.5 C18,10 18,14 16.5,15.5 M19,6 C22,9 22,15 19,18</StreamGeometry>
+    <StreamGeometry x:Key="IconMuted">M4,9 H8 L13,5 V19 L8,15 H4 Z M16,9 L22,15 M22,9 L16,15</StreamGeometry>
+    <StreamGeometry x:Key="IconOutput">M3,17 A4,4 0 0 1 7,21 M3,13 A8,8 0 0 1 11,21 M3,9 V6 A2,2 0 0 1 5,4 H19 A2,2 0 0 1 21,6 V18 A2,2 0 0 1 19,20 H15</StreamGeometry>
+    <StreamGeometry x:Key="IconRadio">M4,9 H20 V20 H4 Z M8,9 L17,4 M9.5,14.5 A2,2 0 1 0 9.49,14.5 M14,13 H17 M14,16 H17</StreamGeometry>
+    <StreamGeometry x:Key="IconClose">M6,6 L18,18 M18,6 L6,18</StreamGeometry>
+  </Window.Resources>
+
+  <Panel>
+    <Grid RowDefinitions="Auto,Auto,*">
+      <!-- The header: title, search, random, theme, help. -->
+      <!-- The search box shrinks with the window (and the title goes) before anything is cut off; MainWindow.Fit. -->
+      <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto,Auto,Auto" Margin="14,8,8,8" ColumnSpacing="4">
+        <TextBlock x:Name="Heading" Classes="heading" Text="AUDIO ATLAS" VerticalAlignment="Center" Margin="0,0,16,0" />
+        <TextBox x:Name="Search" Grid.Column="1" Classes="search" MaxWidth="330" MinWidth="120" HorizontalAlignment="Right" Margin="0,0,8,0"
+                 Text="{Binding Query}" PlaceholderText="Search stations, countries, tags" />
+        <Button Grid.Column="2" Classes="flat" Width="36" Command="{Binding RandomCommand}" ToolTip.Tip="Tune a random station (R)">
+          <Path Classes="icon" Data="{StaticResource IconShuffle}" />
+        </Button>
+        <Button x:Name="ThemeButton" Grid.Column="3" Classes="flat" Width="36" ToolTip.Tip="Theme (T for the next one)" Click="OnThemeClick">
+          <Path Classes="icon" Data="{StaticResource IconTheme}" />
+        </Button>
+        <Button Grid.Column="4" Classes="flat" Width="36" FontSize="15" Content="?" ToolTip.Tip="Controls (?)" Click="OnHelpClick" />
+      </Grid>
+      <Border Grid.Row="1" Height="1" Background="{DynamicResource AtlasFaint}" />
+
+      <!-- Side by side when there's room (the list 300 to 390 wide), the list under the globe when not: MainWindow.Fit. -->
+      <Grid x:Name="Body" Grid.Row="2" ColumnDefinitions="*,1,390">
+        <!-- The globe, with the country line, the signal count and the zoom buttons over it. -->
+        <Border x:Name="GlobePane" Margin="6" Background="{DynamicResource AtlasMap}" ClipToBounds="True">
+          <Panel>
+            <c:GlobeControl x:Name="Globe"
+                            Stations="{Binding GlobeStations}"
+                            SelectedUuid="{Binding GlobeSelectedUuid}"
+                            ActiveCountry="{Binding ActiveCountry}"
+                            MonoFont="{StaticResource MonoFont}" />
+            <TextBlock Classes="caption" Text="{Binding MapHint}" Margin="14,0,140,12"
+                       VerticalAlignment="Bottom" HorizontalAlignment="Left" TextTrimming="CharacterEllipsis" IsHitTestVisible="False" />
+            <TextBlock Classes="caption" Text="{Binding SignalCount}" Margin="0,0,14,12"
+                       VerticalAlignment="Bottom" HorizontalAlignment="Right" IsHitTestVisible="False" />
+            <StackPanel Spacing="4" Margin="0,0,14,38" VerticalAlignment="Bottom" HorizontalAlignment="Right">
+              <Button x:Name="ZoomIn" Classes="zoom" ToolTip.Tip="Zoom in (wheel)" Click="OnZoomIn">
+                <TextBlock Text="+" FontSize="17" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AmpBright}" />
+              </Button>
+              <Button x:Name="ZoomOut" Classes="zoom" ToolTip.Tip="Zoom out (wheel)" Click="OnZoomOut">
+                <TextBlock Text="−" FontSize="17" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AmpBright}" />
+              </Button>
+            </StackPanel>
+          </Panel>
+        </Border>
+
+        <Border x:Name="Divider" Grid.Column="1" Background="{DynamicResource AtlasFaint}" />
+
+        <!-- The lists and the player. -->
+        <Grid x:Name="Side" Grid.Column="2" RowDefinitions="Auto,Auto,Auto,*,Auto,Auto">
+          <StackPanel Orientation="Horizontal" Margin="6,4,6,0">
+            <Button Classes="tab" Classes.active="{Binding IsWorld}" Content="World"
+                    Command="{Binding ShowListCommand}" CommandParameter="{x:Static vm:ListMode.World}" ToolTip.Tip="The world, a country you clicked, or your search" />
+            <Button Classes="tab" Classes.active="{Binding IsFavorites}" Content="Favorites"
+                    Command="{Binding ShowListCommand}" CommandParameter="{x:Static vm:ListMode.Favorites}" />
+            <Button Classes="tab" Classes.active="{Binding IsRecent}" Content="Recent"
+                    Command="{Binding ShowListCommand}" CommandParameter="{x:Static vm:ListMode.Recent}" />
+          </StackPanel>
+          <Border Grid.Row="1" Height="1" Background="{DynamicResource AtlasFaint}" />
+          <TextBlock Grid.Row="2" Classes="caption" Classes.error="{Binding ListStatusIsError}" Text="{Binding ListStatus}"
+                     Margin="14,10" TextWrapping="Wrap" IsVisible="{Binding ListStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+          <ListBox x:Name="List" Grid.Row="3" Classes="stations" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}"
+                   ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:StationRow">
+                <Grid ColumnDefinitions="2,*,Auto" Height="64" Background="Transparent">
+                  <Border Classes="selectionBar" Background="Transparent" />
+                  <Border Background="{DynamicResource AmpAccent}" IsVisible="{Binding IsPlaying}" />
+                  <StackPanel Grid.Column="1" Spacing="6" Margin="10,0,4,0" VerticalAlignment="Center">
+                    <TextBlock Classes="mono" FontSize="13" Text="{Binding Name}" Foreground="{DynamicResource AmpBright}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Classes="caption" Text="{Binding Details}" TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                  <Button Grid.Column="2" Classes="flat" Width="38" Margin="0,0,6,0" ToolTip.Tip="{Binding FavoriteTip}"
+                          Command="{Binding $parent[ListBox].((vm:MainViewModel)DataContext).ToggleFavoriteCommand}"
+                          CommandParameter="{Binding}">
+                    <Path Classes="icon star" Classes.on="{Binding IsFavorite}" Data="{StaticResource IconStar}" />
+                  </Button>
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+
+          <Border Grid.Row="4" Height="1" Background="{DynamicResource AtlasFaint}" />
+
+          <!-- The player: logo, station, track, state; the controls; volume and output. -->
+          <StackPanel Grid.Row="5" Margin="12,10,8,10" Spacing="8">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+              <Border Width="44" Height="44" CornerRadius="2" Background="{DynamicResource AtlasFaint}" ClipToBounds="True" VerticalAlignment="Top">
+                <Panel>
+                  <Path Classes="icon" Data="{StaticResource IconRadio}" Width="20" Height="20" Stroke="{DynamicResource AtlasDim}"
+                        HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  <Image Source="{Binding Logo}" Stretch="UniformToFill" />
+                </Panel>
+              </Border>
+              <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+                <TextBlock Classes="mono" FontSize="13" Text="{Binding PlayingName}" Foreground="{DynamicResource AmpBright}" TextTrimming="CharacterEllipsis" />
+                <TextBlock x:Name="TrackText" Classes="mono" FontSize="12" Text="{Binding TrackLine}" TextTrimming="CharacterEllipsis"
+                           IsVisible="{Binding TrackLine, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                           Cursor="Hand" ToolTip.Tip="Click to copy" PointerPressed="OnTrackPressed" />
+                <TextBlock Classes="caption" Classes.error="{Binding PlayerStatusIsError}" Text="{Binding PlayerStatus}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+              <Button Grid.Column="2" Classes="flat" Width="36" VerticalAlignment="Top" IsEnabled="{Binding HasPlaying}"
+                      Command="{Binding ToggleFavoritePlayingCommand}" ToolTip.Tip="Favourite the station playing">
+                <Path Classes="icon star" Classes.on="{Binding IsPlayingFavorite}" Data="{StaticResource IconStar}" />
+              </Button>
+            </Grid>
+
+            <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto,Auto" ColumnSpacing="2">
+              <Button Classes="flat" Command="{Binding PreviousCommand}" ToolTip.Tip="Previous station"><PathIcon Data="{StaticResource IconPrev}" /></Button>
+              <Button Grid.Column="1" Classes="flat" Command="{Binding TogglePlayCommand}" ToolTip.Tip="Play or pause (Space)">
+                <Panel>
+                  <PathIcon Data="{StaticResource IconPlay}" IsVisible="{Binding !IsPlaying}" />
+                  <PathIcon Data="{StaticResource IconPause}" IsVisible="{Binding IsPlaying}" />
+                </Panel>
+              </Button>
+              <Button Grid.Column="2" Classes="flat" Command="{Binding NextCommand}" ToolTip.Tip="Next station"><PathIcon Data="{StaticResource IconNext}" /></Button>
+              <Button Grid.Column="3" Classes="flat" Command="{Binding StopCommand}" ToolTip.Tip="Stop"><PathIcon Data="{StaticResource IconStop}" /></Button>
+              <Grid Grid.Column="4" ColumnDefinitions="Auto,*" Margin="10,0,4,0">
+                <Button Classes="flat" Command="{Binding ToggleMuteCommand}" ToolTip.Tip="Mute (M)">
+                  <Panel>
+                    <Path Classes="icon" Data="{StaticResource IconSpeaker}" IsVisible="{Binding !IsMuted}" />
+                    <Path Classes="icon" Data="{StaticResource IconMuted}" IsVisible="{Binding IsMuted}" />
+                  </Panel>
+                </Button>
+                <Slider x:Name="VolumeSlider" Grid.Column="1" Classes="volume" Minimum="0" Maximum="100" Value="{Binding Volume}"
+                        VerticalAlignment="Center" Margin="4,-8,0,-8" ToolTip.Tip="{Binding VolumeText}" />
+              </Grid>
+              <Button x:Name="OutputButton" Grid.Column="6" Classes="flat" Width="36" ToolTip.Tip="Audio output" Click="OnOutputClick">
+                <Path Classes="icon" Data="{StaticResource IconOutput}" />
+              </Button>
+            </Grid>
+          </StackPanel>
+        </Grid>
+      </Grid>
+    </Grid>
+
+    <!-- The controls page (?), over everything. -->
+    <Border x:Name="Help" IsVisible="{Binding HelpVisible}" Background="{DynamicResource AmpBackground}" PointerPressed="OnHelpPressed">
+      <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <StackPanel MaxWidth="760" Margin="28,22" Spacing="14">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Classes="heading" Text="CONTROLS" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Classes="flat" Width="36" ToolTip.Tip="Close (Escape or ?)" Click="OnHelpClick">
+              <Path Classes="icon" Data="{StaticResource IconClose}" />
+            </Button>
+          </Grid>
+          <ItemsControl ItemsSource="{x:Static vm:MainViewModel.HelpRows}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <UniformGrid Columns="2" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:HelpRow">
+                <Border BorderBrush="{DynamicResource AtlasFaint}" BorderThickness="0,0,0,1" Padding="0,9" Margin="0,0,22,0">
+                  <StackPanel Spacing="3">
+                    <TextBlock Classes="mono" FontSize="12" Text="{Binding Keys}" Foreground="{DynamicResource AmpBright}" />
+                    <TextBlock Classes="caption" Text="{Binding Action}" TextWrapping="Wrap" />
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Classes="caption" TextWrapping="Wrap"
+                     Text="Stations come from the community-run Radio Browser directory (radio-browser.info). Map: Natural Earth. The look and feel follow Akshar Patel's Omarchy Radio Atlas." />
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+  </Panel>
+</Window>

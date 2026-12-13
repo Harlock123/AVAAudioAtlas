@@ -1,0 +1,176 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Radio Atlas's look: flat, square-cornered, monospaced, in the theme's colours (Amp* and Atlas* brushes). -->
+
+  <Style Selector="TextBlock.mono">
+    <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+  </Style>
+  <Style Selector="TextBlock.heading">
+    <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+    <Setter Property="FontSize" Value="17" />
+    <Setter Property="LetterSpacing" Value="1.5" />
+    <Setter Property="Foreground" Value="{DynamicResource AmpBright}" />
+  </Style>
+  <Style Selector="TextBlock.caption">
+    <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="Foreground" Value="{DynamicResource AtlasDim}" />
+  </Style>
+  <Style Selector="TextBlock.caption.error">
+    <Setter Property="Foreground" Value="{DynamicResource AtlasUrgent}" />
+  </Style>
+
+  <!-- Stroked line icons (Path) and filled ones (PathIcon), 24-unit artwork drawn at 16 px. -->
+  <Style Selector="Path.icon">
+    <Setter Property="Width" Value="16" />
+    <Setter Property="Height" Value="16" />
+    <Setter Property="Stretch" Value="Uniform" />
+    <Setter Property="StrokeThickness" Value="1.7" />
+    <Setter Property="StrokeLineCap" Value="Round" />
+    <Setter Property="StrokeJoin" Value="Round" />
+    <Setter Property="Stroke" Value="{DynamicResource AmpForeground}" />
+  </Style>
+  <Style Selector="PathIcon">
+    <Setter Property="Width" Value="13" />
+    <Setter Property="Height" Value="13" />
+    <Setter Property="Foreground" Value="{DynamicResource AmpForeground}" />
+  </Style>
+
+  <!-- Flat icon buttons: the header's, the player's, the stars. -->
+  <Style Selector="Button.flat">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="2" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="MinWidth" Value="32" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Foreground" Value="{DynamicResource AmpForeground}" />
+    <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+  </Style>
+  <Style Selector="Button.flat /template/ ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Button.flat:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AtlasFaint}" />
+    <Setter Property="Foreground" Value="{DynamicResource AmpBright}" />
+  </Style>
+  <Style Selector="Button.flat:pressed /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AtlasFaint}" />
+  </Style>
+  <Style Selector="Button.flat:pointerover Path.icon">
+    <Setter Property="Stroke" Value="{DynamicResource AmpAccent}" />
+  </Style>
+  <Style Selector="Button.flat:pointerover PathIcon">
+    <Setter Property="Foreground" Value="{DynamicResource AmpAccent}" />
+  </Style>
+  <Style Selector="Button.flat:disabled Path.icon">
+    <Setter Property="Stroke" Value="{DynamicResource AtlasFaint}" />
+  </Style>
+
+  <!-- The favourite star: an outline, or filled gold once it's a favourite. -->
+  <Style Selector="Path.star">
+    <Setter Property="Fill" Value="Transparent" />
+  </Style>
+  <Style Selector="Path.star.on">
+    <Setter Property="Fill" Value="{DynamicResource AtlasFavorite}" />
+    <Setter Property="Stroke" Value="{DynamicResource AtlasFavorite}" />
+  </Style>
+
+  <!-- The zoom buttons over the globe: small boxes. -->
+  <Style Selector="Button.zoom">
+    <Setter Property="Width" Value="32" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="CornerRadius" Value="2" />
+    <Setter Property="Background" Value="{DynamicResource AmpBackground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AtlasFaint}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.zoom /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AmpBackground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AtlasFaint}" />
+  </Style>
+  <Style Selector="Button.zoom:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AmpPanel}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AmpAccent}" />
+  </Style>
+
+  <!-- World / Favorites / Recent: text tabs with the accent under the open one. -->
+  <Style Selector="Button.tab">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0,0,0,2" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="Padding" Value="12,10" />
+    <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Foreground" Value="{DynamicResource AtlasDim}" />
+  </Style>
+  <Style Selector="Button.tab /template/ ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Button.tab:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AtlasHover}" />
+    <Setter Property="Foreground" Value="{DynamicResource AmpBright}" />
+  </Style>
+  <Style Selector="Button.tab.active">
+    <Setter Property="Foreground" Value="{DynamicResource AmpBright}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AmpAccent}" />
+  </Style>
+  <Style Selector="Button.tab.active /template/ ContentPresenter">
+    <Setter Property="BorderBrush" Value="{DynamicResource AmpAccent}" />
+    <Setter Property="Foreground" Value="{DynamicResource AmpBright}" />
+  </Style>
+
+  <!-- The search box. -->
+  <Style Selector="TextBox.search">
+    <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="CornerRadius" Value="2" />
+    <Setter Property="Background" Value="{DynamicResource AmpDarkBackground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AtlasFaint}" />
+    <Setter Property="Foreground" Value="{DynamicResource AmpBright}" />
+    <Setter Property="Padding" Value="10,7" />
+  </Style>
+  <Style Selector="TextBox.search:pointerover /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{DynamicResource AmpDarkBackground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AtlasDim}" />
+  </Style>
+  <Style Selector="TextBox.search:focus /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{DynamicResource AmpDarkBackground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AmpAccent}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+
+  <!-- The station list. -->
+  <Style Selector="ListBox.stations">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Padding" Value="0" />
+  </Style>
+  <Style Selector="ListBox.stations ListBoxItem">
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="CornerRadius" Value="0" />
+  </Style>
+  <Style Selector="ListBox.stations ListBoxItem /template/ ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="ListBox.stations ListBoxItem:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AtlasHover}" />
+  </Style>
+  <Style Selector="ListBox.stations ListBoxItem:selected /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AtlasFaint}" />
+  </Style>
+  <Style Selector="ListBox.stations ListBoxItem:selected Border.selectionBar">
+    <Setter Property="Background" Value="{DynamicResource AmpAccent}" />
+  </Style>
+
+  <!-- The volume slider: a thin track filled in the accent. -->
+  <Style Selector="Slider.volume">
+    <Setter Property="MinWidth" Value="80" />
+  </Style>
+</Styles>

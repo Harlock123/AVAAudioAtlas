@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Stations, the map and the globe's maths, saved state and themes: no audio device, no UI. -->
+  <PropertyGroup>
+    <RootNamespace>AudioAtlas.Core</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The world map (Natural Earth, public domain) and the country-name lookup, inside the program. -->
+    <EmbeddedResource Include="Assets\*.json" LogicalName="AudioAtlas.%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="AudioAtlas.Tests" />
+  </ItemGroup>
+</Project>

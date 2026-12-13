@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Playback, copied from AVAOmarchyAMP (fix both). OpenAL Soft (via Silk.NET, with native libraries
+    for Windows, Linux and macOS on x64 and ARM) does the output; NLayer and NVorbis decode MP3 and
+    Ogg Vorbis in managed code, and everything else (AAC, Opus, HLS...) goes through an ffmpeg on the PATH.
+  -->
+  <PropertyGroup>
+    <RootNamespace>AudioAtlas.Audio</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Silk.NET.OpenAL" />
+    <PackageReference Include="Silk.NET.OpenAL.Soft.Native" />
+    <!-- Lists the outputs to choose from (AVAAudioAtlas only). -->
+    <PackageReference Include="Silk.NET.OpenAL.Extensions.Enumeration" />
+    <PackageReference Include="NVorbis" />
+    <PackageReference Include="NLayer" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AudioAtlas.Core\AudioAtlas.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="AudioAtlas.Tests" />
+  </ItemGroup>
+</Project>

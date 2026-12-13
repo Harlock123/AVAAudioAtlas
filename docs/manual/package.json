@@ -1,0 +1,8 @@
+{
+  "name": "avaaudioatlas-user-guide",
+  "private": true,
+  "description": "Builds the AVAAudioAtlas user guide (build.sh)",
+  "dependencies": {
+    "docx": "9.5.1"
+  }
+}

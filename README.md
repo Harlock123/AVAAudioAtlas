@@ -1,0 +1,167 @@
+# AVAAudioAtlas
+
+The world's live radio on a globe you can turn, in C# on .NET 10 and Avalonia 12, for Windows,
+macOS and Linux on Intel/AMD and ARM. Turn the globe, click a station's signal or a country, search
+for anything, and listen.
+
+It brings [Omarchy Radio Atlas](https://github.com/AksharP5/omarchy-radio-atlas), Akshar Patel's
+prize-winning plugin for the [Omarchy](https://omarchy.org) desktop, to an application of its own: the
+same globe, colours, motion and layout, running anywhere. Its sound comes from
+[AVAOmarchyAMP](https://github.com/Harlock123/AVAOmarchyAMP)'s engine, so it plays every stream
+AVAOmarchyAMP can. On Omarchy it wears your current theme and follows it when you switch.
+
+![AVAAudioAtlas playing KEXP, with the United States outlined, in Omarchy's Tokyo Night theme](docs/manual/images/playing.png)
+
+📖 **User guide:** [PDF](docs/manual/AVAAudioAtlas-User-Guide.pdf) · [Word](docs/manual/AVAAudioAtlas-User-Guide.docx), every feature step by step with pictures. Every release also carries it as
+[AVAAudioAtlas-User-Guide.pdf](https://github.com/Harlock123/AVAAudioAtlas/releases/latest/download/AVAAudioAtlas-User-Guide.pdf).
+
+## Download
+
+Every release has a single self-contained program for each system (no .NET to install):
+
+| System | File |
+|---|---|
+| Windows (Intel/AMD 64-bit, 32-bit, ARM) | `AVAAudioAtlas-win-x64.zip`, `-win-x86.zip`, `-win-arm64.zip` |
+| macOS (Apple silicon, Intel) | `AVAAudioAtlas-osx-arm64.tar.gz`, `-osx-x64.tar.gz` |
+| Linux (Intel/AMD, ARM 64-bit, ARM 32-bit) | `AVAAudioAtlas-linux-x64.tar.gz`, `-linux-arm64.tar.gz`, `-linux-arm.tar.gz` |
+| Linux with musl (Alpine) | `AVAAudioAtlas-linux-musl-x64.tar.gz`, `-linux-musl-arm64.tar.gz` |
+
+Unpack it and run `AVAAudioAtlas` (`AVAAudioAtlas.exe` on Windows). On macOS, right-click and
+choose **Open** the first time, since it isn't signed. Pushes to `main` refresh a
+[latest](https://github.com/Harlock123/AVAAudioAtlas/releases/tag/latest) pre-release; tags make
+proper releases.
+
+## What it does
+
+- **A globe you can turn**: drag it; flick it and it coasts, then rings and names the station it
+  lands near; scroll or use **+** / **−** to zoom from the whole world (a light 1:110m map) down to a
+  city (a detailed 1:50m map takes over). Signals facing you are bigger and brighter, as in Radio Atlas.
+- **Thousands of stations**: the world's 500 most-listened stations that publish a position at once,
+  then more a page at a time until about 5,500 signals glow.
+- **Honest positions**: Radio Browser's positions are typed in by its community, and some are wrong
+  (a German station in mid-Atlantic). A position far outside the station's own country is set aside.
+  Stations without a usable position are placed inside their **state or province** when they name one
+  (US and Canada: WWOZ, "Louisiana", lands in Louisiana), otherwise inside their country, always in the
+  same spot. Those are drawn as **hollow rings**, not dots, and their tooltip says where they were placed.
+- **Countries**: click one and it lights up in your theme's accent, the globe turns to it, and the list
+  shows its 150 most-listened stations. Countries you visit stay filled in on the globe.
+- **Search**: names, countries and tags (genres) together, instant from what's loaded, then Radio
+  Browser's best matches a moment after you stop typing. *Japan*, *JP*, *USA* or *UK* outlines the country.
+- **Random tuning** (R), avoiding the last thirty stations you played.
+- **Favourites** (F, or a station's star) and **Recent** (the last fifty), kept between runs.
+- **The player**: logo, station, what's playing now (split into artist and title; click to copy), live
+  state, bit rate and queue; previous and next through the list a station was played from (up to 500
+  around it); play/pause, stop, volume and mute.
+- **Audio output**: System default, or any speaker, headphone, HDMI, USB or Bluetooth output OpenAL
+  sees, switched while playing and remembered (falling back to the default when it's gone). On Linux
+  with PipeWire that includes AirPlay speakers once PipeWire's RAOP module offers them.
+- **Every stream AVAOmarchyAMP plays**: MP3 decoded in managed code with ICY "now playing" titles;
+  AAC, Ogg, Opus, FLAC and HLS through `ffmpeg`; M3U and PLS playlists followed; pages on YouTube and
+  similar sites through `yt-dlp`; a dropped stream reconnects by itself, up to three times. A station
+  that can't play stays chosen with the reason: play retries, next moves on (Radio Atlas's rule).
+- **Themes**: **System** wears your Omarchy theme (`~/.local/state/omarchy/current/theme/colors.toml`)
+  and follows it; elsewhere it's dark or light as the computer is set. Or one of the sixteen built-in
+  themes the AVA apps share. The globe uses Radio Atlas's dark or light map colours with the theme's accent.
+- **JetBrains Mono** built in, so it looks the same on every system.
+
+| A country | A search | Zoomed in |
+|---|---|---|
+| ![The United States, clicked](docs/manual/images/country.png) | ![A search for jazz](docs/manual/images/search.png) | ![Europe, with a landing](docs/manual/images/zoom.png) |
+
+| Favourites | Recent | The controls page |
+|---|---|---|
+| ![The Favorites tab](docs/manual/images/favorites.png) | ![The Recent tab](docs/manual/images/recent.png) | ![The controls page](docs/manual/images/help.png) |
+
+![Catppuccin Latte, Nord and Gruvbox Light](docs/manual/images/themes.png)
+
+## Keys and mouse
+
+| Input | Action |
+|---|---|
+| Drag or flick the globe | Turn it; a flick coasts and highlights a nearby station |
+| Wheel over the globe, **+** / **−** buttons | Zoom |
+| Click a signal | Play that station |
+| Click a country | Browse its stations |
+| `/` | Search |
+| Up / Down | Move through the stations (also while typing a search) |
+| Enter, or click a station | Play it |
+| Space | Play or pause |
+| `R` | Tune a random station |
+| `F` | Favourite the chosen station |
+| `+` / `-` | Volume |
+| `M` | Mute |
+| `T` | Next theme |
+| Speaker-and-waves icon | Choose the audio output |
+| Click the track title | Copy it |
+| `?` | Show or hide the controls page |
+| Escape | Close the controls page, clear the search or country, back to the whole world |
+
+Single-letter keys are ignored while the search box has focus.
+
+## Window size, and floating it on Hyprland
+
+The window fits any shape: the list sits beside the globe (390 px, narrowing to 300) when there's
+room, and moves under it in a narrow or tall tile (under 700 px wide); the title gives way to the
+search box under 520 px. On Omarchy, to open it floating and centred as Radio Atlas does, add to the
+end of `~/.config/hypr/hyprland.lua`:
+
+```lua
+o.window("^(AVAAudioAtlas)$", { float = true, center = true, size = { 1180, 760 } })
+```
+
+| A narrow tile | A middling window |
+|---|---|
+| ![The list under the globe](docs/manual/images/narrow.png) | ![The list beside the globe, narrower](docs/manual/images/medium.png) |
+
+## Optional helpers
+
+Most stations send MP3, which needs nothing else. [ffmpeg](https://ffmpeg.org) plays AAC, Ogg,
+Opus and HLS stations; [yt-dlp](https://github.com/yt-dlp/yt-dlp) plays the odd station that is a
+web page. Both are found on the `PATH` (and Homebrew's folders on macOS, `~/.local/bin` on Linux).
+
+## Where things are kept
+
+- Settings, favourites and history: `~/.config/AVAAudioAtlas/settings.json`
+  (`%APPDATA%\AVAAudioAtlas` on Windows, `~/Library/Application Support/AVAAudioAtlas` on macOS),
+  written a second after each change. An unreadable file is kept aside as `settings.json.unreadable`,
+  never overwritten silently.
+- Station lists (the world and each country, fresh for 12 hours) and logos: `~/.cache/AVAAudioAtlas`
+  (`%LOCALAPPDATA%\AVAAudioAtlas\Cache`, `~/Library/Caches/AVAAudioAtlas`).
+
+## Data and privacy
+
+Stations come from the community-run [Radio Browser](https://www.radio-browser.info/) (the app sends
+`AVAAudioAtlas/version` as its User-Agent and, as Radio Browser asks, counts a click when a station
+starts). The audio comes straight from each station; many are plain `http`. Logos are fetched only
+from public internet addresses (checked at every connection, redirects included), at most 1 MB, and
+kept only if they are images. Station text is shown as plain text.
+
+## Building
+
+```bash
+dotnet build AVAAudioAtlas.slnx -warnaserror
+dotnet test AVAAudioAtlas.slnx                        # headless; uses a saved copy of Radio Browser
+AUDIOATLAS_LIVE=1 dotnet test AVAAudioAtlas.slnx      # also the real Radio Browser, a real stream and the outputs
+dotnet run --project src/AudioAtlas.App
+docs/manual/build.sh                                  # the pictures, then the guide (.docx, .pdf)
+```
+
+The GitHub workflow builds and tests every push, publishes single-file builds for `win-x64`,
+`win-x86`, `win-arm64`, `linux-x64`, `linux-arm64`, `linux-arm`, `linux-musl-x64`,
+`linux-musl-arm64`, `osx-x64` and `osx-arm64`, and attaches them (and the guide) to releases.
+
+## Project structure
+
+```
+src/AudioAtlas.Core    Stations, the Radio Browser client, the world map and globe maths, settings, caches, logos
+src/AudioAtlas.Audio   Playback: AVAOmarchyAMP's engine (OpenAL Soft, NLayer, NVorbis, ffmpeg, yt-dlp)
+src/AudioAtlas.App     The Avalonia app: the globe control, the window, the view model, themes
+tests/AudioAtlas.Tests xUnit: the core, Radio Browser (faked), and the real window headless
+docs/manual            The user guide and its pictures
+```
+
+## Licence
+
+MIT. Its look and behaviour follow Omarchy Radio Atlas (MIT, © 2026 Akshar Patel); the map is
+Natural Earth (public domain); the font is JetBrains Mono (OFL). See
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

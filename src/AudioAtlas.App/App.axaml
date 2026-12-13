@@ -1,0 +1,31 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="AudioAtlas.App.App"
+             Name="AVAAudioAtlas"
+             RequestedThemeVariant="Dark">
+  <Application.Resources>
+    <!-- JetBrains Mono (OFL), inside the program so every system looks alike; it's Omarchy's own font too. -->
+    <FontFamily x:Key="MonoFont">avares://AVAAudioAtlas/Assets/Fonts#JetBrains Mono, JetBrainsMono Nerd Font, Cascadia Mono, Consolas, Menlo, monospace</FontFamily>
+    <!-- Placeholders; ThemeService (copied from AVAOmarchyAMP) replaces the Amp* brushes with the
+         theme's colours at start-up, and App adds the Atlas* ones Radio Atlas's look needs. -->
+    <SolidColorBrush x:Key="AmpBackground" Color="#1a1b26" />
+    <SolidColorBrush x:Key="AmpDarkBackground" Color="#13141c" />
+    <SolidColorBrush x:Key="AmpPanel" Color="#24283b" />
+    <SolidColorBrush x:Key="AmpForeground" Color="#a9b1d6" />
+    <SolidColorBrush x:Key="AmpDim" Color="#565f89" />
+    <SolidColorBrush x:Key="AmpBright" Color="#c0caf5" />
+    <SolidColorBrush x:Key="AmpAccent" Color="#7aa2f7" />
+    <SolidColorBrush x:Key="AmpSelection" Color="#292e42" />
+    <SolidColorBrush x:Key="AmpMuted" Color="#414868" />
+    <SolidColorBrush x:Key="AtlasDim" Color="#8fa9b1d6" />
+    <SolidColorBrush x:Key="AtlasFaint" Color="#1fa9b1d6" />
+    <SolidColorBrush x:Key="AtlasHover" Color="#0aa9b1d6" />
+    <SolidColorBrush x:Key="AtlasUrgent" Color="#f7768e" />
+    <SolidColorBrush x:Key="AtlasFavorite" Color="#f2c94c" />
+    <SolidColorBrush x:Key="AtlasMap" Color="#090a0c" />
+  </Application.Resources>
+  <Application.Styles>
+    <FluentTheme />
+    <StyleInclude Source="avares://AVAAudioAtlas/Views/AtlasStyles.axaml" />
+  </Application.Styles>
+</Application>

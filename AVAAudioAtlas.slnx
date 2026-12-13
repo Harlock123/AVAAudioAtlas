@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AudioAtlas.Core/AudioAtlas.Core.csproj" />
+    <Project Path="src/AudioAtlas.Audio/AudioAtlas.Audio.csproj" />
+    <Project Path="src/AudioAtlas.App/AudioAtlas.App.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AudioAtlas.Tests/AudioAtlas.Tests.csproj" />
+  </Folder>
+</Solution>
