@@ -20,6 +20,25 @@ public sealed class StationTests
         });
     }
 
+    /// <summary>
+    /// The saved Radio Browser answers keep no query strings: some stations publish addresses with
+    /// play tokens (JWTs, keys) in them, which secret scanners rightly flag. Refresh them through the
+    /// jq filter in AGENTS.md, which strips them.
+    /// </summary>
+    [Fact]
+    public void TheFixturesHoldNoTokens()
+    {
+        foreach (var file in Directory.GetFiles(FakeRadioBrowser.Fixtures, "*.json"))
+        {
+            var text = File.ReadAllText(file);
+            Assert.DoesNotContain("eyJ", text); // the start of every JSON Web Token
+            foreach (var node in (JsonNode.Parse(text) as JsonArray) ?? [])
+                foreach (var key in new[] { "url", "url_resolved", "favicon", "homepage" })
+                    if (node?[key]?.GetValue<string>() is { } url)
+                        Assert.False(url.Contains('?') || url.Contains('#'), $"{Path.GetFileName(file)}: {url}");
+        }
+    }
+
     [Fact]
     public void SkipsUnusableStationsAndCleansText()
     {

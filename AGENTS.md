@@ -85,5 +85,9 @@ docs/manual/build.sh                                # pictures (WindowTests with
 - **Windows x64/x86 OpenAL**: `Directory.Build.targets` swaps in the MinGW OpenAL Soft builds from
   `src/AudioAtlas.Audio/native` so the Visual C++ runtime isn't needed.
 - Package versions are central (`Directory.Packages.props`). Fixtures are real Radio Browser answers
-  trimmed to the fields used; refresh them with the same queries if the shape changes.
+  trimmed to the fields used, **with every address's query string removed**: some stations publish
+  stream and logo addresses carrying play tokens (JWTs, keys), which secret scanners flag. Refresh them
+  with the same queries piped through
+  `jq -c '[.[] | {stationuuid,name,url,url_resolved,homepage,favicon,country,countrycode,state,language,tags,codec,bitrate,clickcount,geo_lat,geo_long} | (.url, .url_resolved, .favicon, .homepage) |= (if type=="string" then sub("[?#].*$"; "") else . end)]'`;
+  `TheFixturesHoldNoTokens` fails otherwise.
 - When a feature changes, update `README.md` and `docs/manual/build.js`, and run `docs/manual/build.sh`.
