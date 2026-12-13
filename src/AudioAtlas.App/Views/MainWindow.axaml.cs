@@ -42,6 +42,7 @@ public sealed partial class MainWindow : Window
     public void Fit(Size size)
     {
         Heading.IsVisible = size.Width >= 520;
+        ThemeName.IsVisible = size.Width >= 860; // the button keeps its icon when there's no room for the name
         var stacked = size.Width < 700 || size.Height > size.Width * 1.25;
         CurrentArrangement = stacked ? Arrangement.Stacked : Arrangement.SideBySide;
         if (stacked)
@@ -211,21 +212,12 @@ public sealed partial class MainWindow : Window
 
     private void OnHelpPressed(object? sender, PointerPressedEventArgs e) => e.Handled = true;
 
-    private void OnThemeClick(object? sender, RoutedEventArgs e)
+    /// <summary>The theme button: AVAOmarchyAMP's picker, every theme as a card in its own colours, tried on live.</summary>
+    private async void OnThemeClick(object? sender, RoutedEventArgs e)
     {
-        if (_vm is not { } vm || sender is not Control button) return;
-        var menu = new MenuFlyout { Placement = PlacementMode.BottomEdgeAlignedRight };
-        foreach (var choice in BuiltInThemes.Choices)
-        {
-            var item = new MenuItem
-            {
-                Header = choice == BuiltInThemes.System ? $"System ({_theme?.SystemDescription ?? "your desktop's theme"})" : choice,
-                Icon = vm.Theme == choice ? new TextBlock { Text = "✓" } : null,
-            };
-            item.Click += (_, _) => vm.Theme = choice;
-            menu.Items.Add(item);
-        }
-        menu.ShowAt(button);
+        if (_vm is not { } vm || _theme is not { } theme) return;
+        var chosen = await new ThemeDialog(theme, vm.Theme).ShowDialog<string?>(this);
+        if (chosen is not null) vm.Theme = chosen;
     }
 
     private void NextTheme()

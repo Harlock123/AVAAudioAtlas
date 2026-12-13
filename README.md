@@ -59,7 +59,8 @@ proper releases.
   AAC, Ogg, Opus, FLAC and HLS through `ffmpeg`; M3U and PLS playlists followed; pages on YouTube and
   similar sites through `yt-dlp`; a dropped stream reconnects by itself, up to three times. A station
   that can't play stays chosen with the reason: play retries, next moves on (Radio Atlas's rule).
-- **Themes**: **System** wears your Omarchy theme (`~/.local/state/omarchy/current/theme/colors.toml`)
+- **Themes**: the theme button opens AVAOmarchyAMP's picker, every theme as a card in its own colours,
+  tried on live (OK keeps it, Cancel puts the old one back; T skips to the next). **System** wears your Omarchy theme (`~/.local/state/omarchy/current/theme/colors.toml`)
   and follows it; elsewhere it's dark or light as the computer is set. Or one of the sixteen built-in
   themes the AVA apps share. The globe uses Radio Atlas's dark or light map colours with the theme's accent.
 - **JetBrains Mono** built in, so it looks the same on every system.
@@ -72,7 +73,18 @@ proper releases.
 |---|---|---|
 | ![The Favorites tab](docs/manual/images/favorites.png) | ![The Recent tab](docs/manual/images/recent.png) | ![The controls page](docs/manual/images/help.png) |
 
-![Catppuccin Latte, Nord and Gruvbox Light](docs/manual/images/themes.png)
+### Themes
+
+**System** follows your desktop: your Omarchy theme (and every switch of it) on Omarchy; elsewhere,
+where the computer reports only light or dark, the built-in Dark or Light to match. Or pick one of the
+sixteen commonly known themes the AVA apps share: Dark, Nord, Dracula, Solarized Dark, Monokai,
+Gruvbox Dark, One Dark, Tokyo Night, Catppuccin Mocha and High Contrast Dark; Light, Solarized Light,
+Gruvbox Light, Catppuccin Latte, Sepia and High Contrast Light. The theme button opens a picker with
+every theme as a card in its own colours, tried on live; T steps to the next.
+
+| The theme picker | Twelve of them |
+|---|---|
+| ![The theme picker, trying Dracula](docs/manual/images/theme-picker.png) | ![System, Dracula, Nord, Solarized Dark, Monokai, One Dark, High Contrast Dark, Light, Catppuccin Latte, Gruvbox Light, Sepia and High Contrast Light](docs/manual/images/themes.png) |
 
 ## Keys and mouse
 

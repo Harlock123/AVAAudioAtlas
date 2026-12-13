@@ -158,7 +158,7 @@ public sealed class WindowTests
             Until(() => vm.Player.State == PlaybackState.Playing);
             ((ShotPlayer)vm.Player).StreamTitle = "Harbour Lights - Night Drive";
             globe.SetView(40, -100, 1.1);
-            foreach (var name in new[] { "Catppuccin Latte", "Nord", "Gruvbox Light" })
+            foreach (var name in new[] { "Catppuccin Latte", "Nord", "Gruvbox Light", "Dracula", "Solarized Dark", "Tokyo Night", "High Contrast Dark", "Sepia", "Light", "Monokai", "One Dark", "High Contrast Light" })
             {
                 vm.Theme = name;
                 Settle();
@@ -166,6 +166,22 @@ public sealed class WindowTests
             }
             vm.Theme = BuiltInThemes.System;
             Settle();
+
+            // The theme picker: System first (with what it means here), then the sixteen; choosing one
+            // tries it on the whole app, Cancel puts the old one back.
+            var picker = new ThemeDialog(theme, vm.Theme);
+            picker.Show(w);
+            Settle();
+            Assert.Equal(17, picker.Options.Count);
+            Assert.Equal(BuiltInThemes.System, picker.Options[0].Choice);
+            Assert.Equal("Your Omarchy theme, followed when you switch it", picker.Options[0].Note);
+            picker.Selected = picker.Options.First(o => o.Choice == "Dracula");
+            Settle();
+            Assert.Equal("Dracula", theme.Choice);
+            Shot(picker, shots, "theme-picker");
+            picker.Close();
+            Settle();
+            Assert.Equal(BuiltInThemes.System, theme.Choice);
 
             // Any shape of window: a tile as narrow as a Hyprland half-screen stacks the list under the
             // globe; a middling one keeps them side by side with a narrower list; nothing runs off the edge.

@@ -298,14 +298,49 @@ Code([
 P("Then reopen the output list. A firewall must let the speaker's timing replies in, on UDP ports 6001 and 6002.");
 
 H1("Themes");
-P("The theme button in the header lists the themes; the one in use has a tick. **T** moves to the next one. Your choice is remembered.");
-Bullets([
-  "**System**, the first, follows your desktop: on Omarchy it wears your current Omarchy theme and changes when you switch it; elsewhere it is dark or light as your computer is set.",
-  "Sixteen built-in themes, the same as AVAOmarchyAMP's and the other AVA applications': Dark, Nord, Dracula, Solarized Dark, Monokai, Gruvbox Dark, One Dark, Tokyo Night, Catppuccin Mocha and High Contrast Dark; Light, Solarized Light, Gruvbox Light, Catppuccin Latte, Sepia and High Contrast Light.",
+P("AVAAudioAtlas has the same themes as AVAOmarchyAMP and the other AVA applications: **System**, which follows your desktop, and sixteen built-in themes, ten dark and six light. The theme colours the whole window: the header, the list, the player and the controls, and the globe's accent (the outlined country, the playing station, the tabs and the volume slider).");
+H2("Choosing a theme");
+P("The theme button in the header (the half-filled circle, with the theme's name beside it when the window is wide enough) opens the theme picker: every theme as a card drawn in its own colours, with swatches of its panel, accent, text and highlight colours.");
+Img("theme-picker.png", "The theme picker, trying Dracula: System first, then the sixteen built-in themes.", 4.2);
+Steps([
+  "Press the theme button.",
+  "Click a card. The whole window, globe included, changes to that theme at once, so you see it in use; the picker says *Trying: Dracula*.",
+  "Press **OK** (or double-click the card) to keep it, or **Cancel** (or Escape) to put back the theme you had.",
 ]);
-P("A dark theme draws the globe on black, as Radio Atlas does on a dark Omarchy theme; a light one draws it in stone and paper colours. Either way, the outlined country, the playing station and the tabs take the theme's accent colour.");
-Img("theme-catppuccin-latte.png", "Catppuccin Latte, a light theme.");
-Img("theme-nord.png", "Nord.");
+P("**T** skips the picker and moves straight to the next theme in the list, wrapping round to System. Whichever way you choose, the theme is remembered for next time.");
+H2("System: following your desktop");
+P("**System** is the first choice and the one AVAAudioAtlas starts with. What it means depends on the computer, and its card in the picker says which:");
+TableOf(["Where", "What System does"], [
+  ["Omarchy", "Wears your current Omarchy theme, read from `~/.local/state/omarchy/current/theme/colors.toml`: its background, text, accent and highlight colours. When you switch Omarchy's theme (Super+Ctrl+Shift+Space, or `omarchy theme set`), the app follows within two seconds."],
+  ["Windows and macOS", "These say only whether the computer is in light or dark mode, not its colours, so System uses the built-in **Dark** or **Light** to match, and changes when you switch the mode."],
+  ["Other Linux desktops", "Reads the desktop's light/dark preference (the settings portal, then GNOME's setting, then `GTK_THEME`) and uses Dark or Light to match; where none of them says, Dark."],
+], [2400, 6960]);
+P("The globe keeps Radio Atlas's own map colours: black seas and slate land on a dark theme, stone and paper on a light one, with the theme's accent for what's chosen.");
+H2("The built-in themes");
+P("For computers that don't report a colour scheme of their own, or when you'd simply like something else, the sixteen built-in themes are the commonly known ones, after the palettes their authors publish for anyone to use:");
+TableOf(["Theme", "Kind", "Character"], [
+  ["Dark", "Dark", "Neutral charcoal with a teal accent; what System uses on a dark computer."],
+  ["Nord", "Dark", "Cool arctic blue-greys with frost-blue accents."],
+  ["Dracula", "Dark", "Purple-grey with bright cyan, green and pink."],
+  ["Solarized Dark", "Dark", "Ethan Schoonover's deep blue-green base with muted accents."],
+  ["Monokai", "Dark", "Warm olive-black with vivid cyan, green and magenta."],
+  ["Gruvbox Dark", "Dark", "Retro earthy browns with warm yellow and aqua."],
+  ["One Dark", "Dark", "Atom's slate grey with soft cyan and gold."],
+  ["Tokyo Night", "Dark", "Deep night blue with neon cyan and violet; Omarchy's first theme."],
+  ["Catppuccin Mocha", "Dark", "Soft pastel accents on a dark mauve base."],
+  ["High Contrast Dark", "Dark", "Pure black with bright cyan and yellow, for the clearest text."],
+  ["Light", "Light", "Clean near-white with a teal accent; what System uses on a light computer."],
+  ["Solarized Light", "Light", "Solarized's warm cream base."],
+  ["Gruvbox Light", "Light", "Gruvbox's parchment yellows."],
+  ["Catppuccin Latte", "Light", "Catppuccin's light pastels."],
+  ["Sepia", "Light", "Warm paper and brown ink, easy on the eyes."],
+  ["High Contrast Light", "Light", "Pure white with dark ink and strong accents."],
+], [2300, 900, 6160]);
+P("Every theme is checked for readable contrast between its text and its background.");
+H2("Examples");
+Img("themes.png", "Twelve of the seventeen choices: System (here Omarchy's Tokyo Night), Dracula, Nord, Solarized Dark, Monokai, One Dark, High Contrast Dark, Light, Catppuccin Latte, Gruvbox Light, Sepia and High Contrast Light.");
+Img("theme-catppuccin-latte.png", "Catppuccin Latte, a light theme: the globe in stone and paper, the accent in teal.");
+Img("theme-nord.png", "Nord, a dark theme.");
 
 H1("Keys and mouse");
 P("Press **?** (or the ? button) for the controls page; Escape or ? closes it.");

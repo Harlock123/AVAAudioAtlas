@@ -45,7 +45,8 @@ docs/manual/build.sh                                # pictures (WindowTests with
 - `src/AudioAtlas.App` (assembly `AVAAudioAtlas`): `Controls/GlobeControl` (all globe drawing and
   pointer handling, Radio Atlas's `Globe.qml` in C#), `ViewModels/MainViewModel` (lists, search,
   countries, playing, favourites, outputs), `Views/MainWindow` (layout, keys, menus),
-  `Views/AtlasStyles.axaml`, `Services/ThemeService` (copied from AVAOmarchyAMP), `App.ApplyAtlasColors`.
+  `Views/AtlasStyles.axaml`, `Services/ThemeService` and `Views/ThemeDialog` (the picker; both copied
+  from AVAOmarchyAMP, fix both), `App.ApplyAtlasColors`.
 - `tests/AudioAtlas.Tests`: `CoreTests` (everything in Core), `WindowTests` (the one headless test:
   the real window against `FakeRadioBrowser`, and the guide's pictures when `MANUAL_SHOTS` is set),
   `LiveTests` (skipped unless `AUDIOATLAS_LIVE=1`).

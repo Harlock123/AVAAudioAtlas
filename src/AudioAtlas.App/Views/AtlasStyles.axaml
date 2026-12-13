@@ -173,4 +173,42 @@
   <Style Selector="Slider.volume">
     <Setter Property="MinWidth" Value="80" />
   </Style>
+
+  <!-- The theme picker (copied from AVAOmarchyAMP's AmpStyles): cards in their own colours, the chosen one ringed in the accent. -->
+  <Style Selector="ListBox.themes">
+    <Setter Property="Background" Value="{DynamicResource AmpDarkBackground}" />
+    <Setter Property="Padding" Value="4" />
+  </Style>
+  <Style Selector="ListBox.themes ListBoxItem">
+    <Setter Property="Padding" Value="3" />
+    <Setter Property="Margin" Value="2" />
+    <Setter Property="CornerRadius" Value="7" />
+  </Style>
+  <Style Selector="ListBox.themes ListBoxItem /template/ ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="ListBox.themes ListBoxItem:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AmpMuted}" />
+  </Style>
+  <Style Selector="ListBox.themes ListBoxItem:selected /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AmpAccent}" />
+  </Style>
+  <Style Selector="Button.small">
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="Padding" Value="8,3" />
+    <Setter Property="MinHeight" Value="24" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Foreground" Value="{DynamicResource AmpForeground}" />
+    <Setter Property="Background" Value="{DynamicResource AmpPanel}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AmpMuted}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style Selector="Button.small /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AmpPanel}" />
+    <Setter Property="Foreground" Value="{DynamicResource AmpForeground}" />
+  </Style>
+  <Style Selector="Button.small:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AmpSelection}" />
+    <Setter Property="Foreground" Value="{DynamicResource AmpBright}" />
+  </Style>
 </Styles>

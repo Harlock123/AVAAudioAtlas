@@ -39,8 +39,11 @@
         <Button Grid.Column="2" Classes="flat" Width="36" Command="{Binding RandomCommand}" ToolTip.Tip="Tune a random station (R)">
           <Path Classes="icon" Data="{StaticResource IconShuffle}" />
         </Button>
-        <Button x:Name="ThemeButton" Grid.Column="3" Classes="flat" Width="36" ToolTip.Tip="Theme (T for the next one)" Click="OnThemeClick">
-          <Path Classes="icon" Data="{StaticResource IconTheme}" />
+        <Button x:Name="ThemeButton" Grid.Column="3" Classes="flat" Padding="8,0" ToolTip.Tip="Choose a theme (T for the next one)" Click="OnThemeClick">
+          <StackPanel Orientation="Horizontal" Spacing="7">
+            <Path Classes="icon" Data="{StaticResource IconTheme}" />
+            <TextBlock x:Name="ThemeName" Text="{Binding Theme}" FontSize="12" VerticalAlignment="Center" MaxWidth="150" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
         </Button>
         <Button Grid.Column="4" Classes="flat" Width="36" FontSize="15" Content="?" ToolTip.Tip="Controls (?)" Click="OnHelpClick" />
       </Grid>
