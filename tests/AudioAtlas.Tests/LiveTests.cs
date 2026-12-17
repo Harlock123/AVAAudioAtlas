@@ -61,5 +61,11 @@ public sealed class LiveTests
         Assert.True(player.IsAvailable, player.Problem);
         using var fallback = OpenAlPlayer.CreateOrSilent("No such output");
         Assert.True(fallback.IsAvailable, fallback.Problem); // a vanished output falls back to the default
+        Assert.Null(fallback.OutputDevice);
+        // Moving the sound in place (OpenAL Soft's reopen), there and back.
+        Assert.True(fallback.SetOutputDevice(outputs[0]));
+        Assert.Equal(outputs[0], fallback.OutputDevice);
+        Assert.True(fallback.SetOutputDevice(null));
+        Assert.Null(fallback.OutputDevice);
     }
 }

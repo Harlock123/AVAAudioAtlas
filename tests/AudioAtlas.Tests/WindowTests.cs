@@ -47,7 +47,7 @@ public sealed class WindowTests
         var settings = new AtlasSettings { Volume = 0.72 };
         var vm = new MainViewModel(player, settings, Path.Combine(temp, "settings.json"), browser,
             new StationCache(Path.Combine(temp, "cache")), new Favicons(Path.Combine(temp, "logos"), new HttpClient(new NoLogos())),
-            createPlayer: _ => new ShotPlayer(), listOutputs: () => ["OpenAL Soft on Built-in Audio Analog Stereo", "OpenAL Soft on HDMI / DisplayPort 1"],
+            createPlayer: _ => new ShotPlayer { CanReopen = true }, listOutputs: () => ["OpenAL Soft on Built-in Audio Analog Stereo", "OpenAL Soft on HDMI / DisplayPort 1"],
             openStream: _ => new Silence());
         vm.ThemeChosen += theme.Use;
         var w = new MainWindow { DataContext = vm, ThemeSource = theme, Width = 1180, Height = 760 };
@@ -148,6 +148,19 @@ public sealed class WindowTests
             Assert.Equal("OpenAL Soft on HDMI / DisplayPort 1", settings.OutputDevice);
             Assert.NotSame(player, vm.Player);
             Until(() => vm.Player.State == PlaybackState.Playing); // the station picked up again there
+            // A player that can move its sound (OpenAL Soft's reopen) keeps playing, with no reconnect.
+            var moving = vm.Player;
+            vm.ChooseOutput(outputs[1].Device);
+            Assert.Equal("OpenAL Soft on Built-in Audio Analog Stereo", settings.OutputDevice);
+            Assert.Same(moving, vm.Player);
+            Assert.Equal("OpenAL Soft on Built-in Audio Analog Stereo", vm.Player.OutputDevice);
+            Assert.Equal(PlaybackState.Playing, vm.Player.State);
+            vm.ChooseOutput(null);
+            Assert.Same(moving, vm.Player);
+            Assert.Null(settings.OutputDevice);
+            // The button is there everywhere but macOS, where System Settings chooses.
+            Assert.Equal(!OperatingSystem.IsMacOS(), vm.CanChooseOutput);
+            Assert.Equal(vm.CanChooseOutput, w.FindControl<Button>("OutputButton")!.IsVisible);
 
             // The controls page, then the themes.
             vm.HelpVisible = true;
@@ -301,5 +314,15 @@ public sealed class WindowTests
         public event Action? TrackEnded;
 #pragma warning restore CS0067
         public void Dispose() { }
+
+        /// <summary>True to move outputs in place, as OpenAlPlayer does with OpenAL Soft's reopen.</summary>
+        public bool CanReopen { get; init; }
+        public string? OutputDevice { get; private set; }
+        public bool SetOutputDevice(string? name)
+        {
+            if (!CanReopen) return false;
+            OutputDevice = name;
+            return true;
+        }
     }
 }

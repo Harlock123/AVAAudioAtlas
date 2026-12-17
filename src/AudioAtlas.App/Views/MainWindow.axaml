@@ -5,7 +5,7 @@
         x:Class="AudioAtlas.App.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Title="AVAAudioAtlas"
-        Icon="avares://AVAAudioAtlas/Assets/atlas.ico"
+        Icon="avares://AVAAudioAtlas/Assets/AppIcon.ico"
         Width="1180" Height="760" MinWidth="360" MinHeight="420"
         FontFamily="{StaticResource MonoFont}"
         Background="{DynamicResource AmpBackground}"
@@ -156,7 +156,8 @@
                 <Slider x:Name="VolumeSlider" Grid.Column="1" Classes="volume" Minimum="0" Maximum="100" Value="{Binding Volume}"
                         VerticalAlignment="Center" Margin="4,-8,0,-8" ToolTip.Tip="{Binding VolumeText}" />
               </Grid>
-              <Button x:Name="OutputButton" Grid.Column="6" Classes="flat" Width="36" ToolTip.Tip="Audio output" Click="OnOutputClick">
+              <Button x:Name="OutputButton" Grid.Column="6" Classes="flat" Width="36" ToolTip.Tip="Audio output" Click="OnOutputClick"
+                      IsVisible="{Binding CanChooseOutput}">
                 <Path Classes="icon" Data="{StaticResource IconOutput}" />
               </Button>
             </Grid>

@@ -48,12 +48,21 @@ public sealed unsafe class OpenAlPlayer : IPlayer
     private bool _endOfFile;
     private float _volume = 0.8f;
 
-    private OpenAlPlayer(AL al, ALContext alc, Device* device, Context* context)
+    // Moving to another output while playing. Silk.NET doesn't wrap alcReopenDeviceSOFT
+    // (ALC_SOFT_reopen_device, OpenAL Soft 1.23+, which moves a playing device to another output and
+    // keeps its sources and buffers), so it is called directly. (As in AVAOmarchyAMP.)
+    private readonly delegate* unmanaged[Cdecl]<Device*, byte*, int*, byte> _reopen;
+    private string? _outputDevice;
+
+    private OpenAlPlayer(AL al, ALContext alc, Device* device, Context* context, string? outputDevice)
     {
         _al = al;
         _alc = alc;
         _device = device;
         _context = context;
+        _outputDevice = outputDevice;
+        if (alc.IsExtensionPresent(device, "ALC_SOFT_reopen_device"))
+            _reopen = (delegate* unmanaged[Cdecl]<Device*, byte*, int*, byte>)alc.GetProcAddress(device, "alcReopenDeviceSOFT");
         _source = _al.GenSource();
         for (var i = 0; i < BufferCount; i++) _freeBuffers.Enqueue(_buffers[i] = _al.GenBuffer());
         ApplyVolume();
@@ -62,9 +71,15 @@ public sealed unsafe class OpenAlPlayer : IPlayer
     }
 
     /// <summary>
-    /// Opens an output device by name (one of <see cref="OutputDevices"/>), or the system's default for
-    /// null; a named device that has gone falls back to the default. Returns a <see cref="NullPlayer"/>
-    /// saying why when no device opens. (AVAAudioAtlas: AVAOmarchyAMP opens only the default.)
+    /// True where the user may pick the output. Not on macOS: there the sound always goes where
+    /// System Settings → Sound sends it.
+    /// </summary>
+    public static bool OutputChoosable => !OperatingSystem.IsMacOS();
+
+    /// <summary>
+    /// Opens an output device by name (one of <see cref="OutputDevices()"/>), or the system's default for
+    /// null, on macOS, or when the named device has gone. Returns a <see cref="NullPlayer"/> saying why
+    /// when no device opens.
     /// </summary>
     public static IPlayer CreateOrSilent(string? deviceName = null)
     {
@@ -72,8 +87,13 @@ public sealed unsafe class OpenAlPlayer : IPlayer
         {
             var alc = ALContext.GetApi(soft: true);
             var al = AL.GetApi(soft: true);
+            if (!OutputChoosable) deviceName = null;
             var device = deviceName is null ? null : alc.OpenDevice(deviceName);
-            if (device == null) device = alc.OpenDevice(null);
+            if (device == null)
+            {
+                deviceName = null;
+                device = alc.OpenDevice(null);
+            }
             if (device == null) return new NullPlayer("No audio output device could be opened.");
             var context = alc.CreateContext(device, null);
             if (context == null || !alc.MakeContextCurrent(context))
@@ -81,7 +101,7 @@ public sealed unsafe class OpenAlPlayer : IPlayer
                 alc.CloseDevice(device);
                 return new NullPlayer("The audio device would not start (no OpenAL context).");
             }
-            return new OpenAlPlayer(al, alc, device, context);
+            return new OpenAlPlayer(al, alc, device, context, deviceName);
         }
         catch (Exception ex)
         {
@@ -110,6 +130,35 @@ public sealed unsafe class OpenAlPlayer : IPlayer
     }
 
     public bool IsAvailable => true;
+
+    public bool CanChooseOutput => OutputChoosable;
+
+    public string? OutputDevice => _outputDevice;
+
+    IReadOnlyList<string> IPlayer.OutputDevices => CanChooseOutput ? OutputDevices() : [];
+
+    public bool SetOutputDevice(string? name)
+    {
+        if (!CanChooseOutput || _reopen == null || _disposed) return false;
+        if (name == _outputDevice) return true;
+        lock (_lock)
+        {
+            byte ok;
+            if (name is null) ok = _reopen(_device, null, null);
+            else
+            {
+                var bytes = System.Text.Encoding.UTF8.GetBytes(name + "\0");
+                fixed (byte* p = bytes) ok = _reopen(_device, p, null);
+            }
+            if (ok == 0)
+            {
+                Trace.WriteLine($"Could not move the sound to \"{name ?? "the default output"}\".");
+                return false;
+            }
+            _outputDevice = name;
+            return true;
+        }
+    }
     public string? Problem => null;
     public PlaybackState State { get; private set; }
     public string? CurrentPath { get; private set; }

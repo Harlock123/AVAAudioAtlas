@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- AVAAudioAtlas's icon: the globe of stations, one of them on the air, on AVAOmarchyAMP's dark panel.
+       The source of AppIcon.ico, AppIcon.png and AppIcon.icns: run make-icons.sh after changing it. -->
+  <defs>
+    <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#24283b"/>
+      <stop offset="1" stop-color="#16161e"/>
+    </linearGradient>
+    <radialGradient id="sphere" cx="0.38" cy="0.34" r="0.75">
+      <stop offset="0" stop-color="#2a3550"/>
+      <stop offset="1" stop-color="#0d1017"/>
+    </radialGradient>
+    <clipPath id="globe"><circle cx="128" cy="132" r="84"/></clipPath>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="url(#panel)"/>
+  <rect x="8.5" y="8.5" width="239" height="239" rx="51.5" fill="none" stroke="#7aa2f7" stroke-opacity="0.55" stroke-width="5"/>
+
+  <circle cx="128" cy="132" r="84" fill="url(#sphere)"/>
+  <g clip-path="url(#globe)" fill="none" stroke="#7aa2f7" stroke-opacity="0.5" stroke-width="4">
+    <!-- the graticule: meridians, then parallels -->
+    <ellipse cx="128" cy="132" rx="30" ry="84"/>
+    <ellipse cx="128" cy="132" rx="62" ry="84"/>
+    <line x1="128" y1="44" x2="128" y2="220"/>
+    <line x1="40" y1="132" x2="216" y2="132"/>
+    <path d="M52 92 Q128 108 204 92"/>
+    <path d="M52 172 Q128 156 204 172"/>
+  </g>
+  <circle cx="128" cy="132" r="84" fill="none" stroke="#a9b1d6" stroke-width="5"/>
+
+  <!-- stations -->
+  <g fill="#c0caf5">
+    <circle cx="86" cy="108" r="7"/>
+    <circle cx="160" cy="168" r="7"/>
+    <circle cx="104" cy="178" r="6"/>
+    <circle cx="182" cy="122" r="6"/>
+  </g>
+  <!-- the one playing, and its signal -->
+  <circle cx="146" cy="100" r="11" fill="#ff9e64"/>
+  <g fill="none" stroke="#ff9e64" stroke-width="7" stroke-linecap="round">
+    <path d="M170 76 A34 34 0 0 1 170 124" transform="rotate(-45 146 100)"/>
+    <path d="M182 65 A50 50 0 0 1 182 135" transform="rotate(-45 146 100)" stroke-opacity="0.75"/>
+  </g>
+</svg>

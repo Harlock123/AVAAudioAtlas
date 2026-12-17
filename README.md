@@ -26,8 +26,20 @@ Every release has a single self-contained program for each system (no .NET to in
 | Linux (Intel/AMD, ARM 64-bit, ARM 32-bit) | `AVAAudioAtlas-linux-x64.tar.gz`, `-linux-arm64.tar.gz`, `-linux-arm.tar.gz` |
 | Linux with musl (Alpine) | `AVAAudioAtlas-linux-musl-x64.tar.gz`, `-linux-musl-arm64.tar.gz` |
 
-Unpack it and run `AVAAudioAtlas` (`AVAAudioAtlas.exe` on Windows). On macOS, right-click and
-choose **Open** the first time, since it isn't signed. Pushes to `main` refresh a
+- **Windows:** unzip and run `AVAAudioAtlas.exe`.
+- **macOS:** untar and open `AVAAudioAtlas.app` (drag it to Applications if you like). It isn't signed
+  with an Apple developer ID, so macOS marks it as downloaded and then says it "is damaged and can't be
+  opened". It isn't: clear the mark once in Terminal, in the folder the app is in, then open it:
+
+  ```bash
+  xattr -dr com.apple.quarantine AVAAudioAtlas.app
+  ```
+- **Linux:** untar and run `./AVAAudioAtlas`. To put it in the app launcher (Omarchy's included) with its
+  icon, run `./AVAAudioAtlas install-desktop` once; again if you move it, and `uninstall-desktop` takes
+  it out.
+
+Each download is one program: its libraries are packed inside and unpacked to a temporary folder the
+first time it starts. Pushes to `main` refresh a
 [latest](https://github.com/Harlock123/AVAAudioAtlas/releases/tag/latest) pre-release; tags make
 proper releases.
 
@@ -52,9 +64,10 @@ proper releases.
 - **The player**: logo, station, what's playing now (split into artist and title; click to copy), live
   state, bit rate and queue; previous and next through the list a station was played from (up to 500
   around it); play/pause, stop, volume and mute.
-- **Audio output**: System default, or any speaker, headphone, HDMI, USB or Bluetooth output OpenAL
-  sees, switched while playing and remembered (falling back to the default when it's gone). On Linux
-  with PipeWire that includes AirPlay speakers once PipeWire's RAOP module offers them.
+- **Audio output** (Linux and Windows): System default, or any speaker, headphone, HDMI, USB or
+  Bluetooth output OpenAL sees, moved to while playing without a break, and remembered (falling back to
+  the default when it's gone). On Linux with PipeWire that includes AirPlay speakers once PipeWire's
+  RAOP module offers them. On macOS the button is hidden: choose the output in System Settings → Sound.
 - **Every stream AVAOmarchyAMP plays**: MP3 decoded in managed code with ICY "now playing" titles;
   AAC, Ogg, Opus, FLAC and HLS through `ffmpeg`; M3U and PLS playlists followed; pages on YouTube and
   similar sites through `yt-dlp`; a dropped stream reconnects by itself, up to three times. A station

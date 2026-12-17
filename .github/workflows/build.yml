@@ -68,17 +68,48 @@ jobs:
           -p:EnableCompressionInSingleFile=true
           -p:DebugType=none
           -o publish/${{ matrix.rid }}
+      - name: Check it is one file, with OpenAL inside
+        # One file to download and run: native libraries are packed in and unpacked to a temporary folder on
+        # the first start. IncludeAllContentForSelfExtract (a legacy mode the SDK warns about) is what makes
+        # sound work: it makes AppContext.BaseDirectory that folder, where Silk.NET looks for OpenAL. The musl
+        # builds have none of their own and use the system's.
+        shell: bash
+        run: |
+          case "${{ matrix.rid }}" in
+            win-*)        program=AVAAudioAtlas.exe; libs="soft_oal.dll" ;;
+            linux-musl-*) program=AVAAudioAtlas;     libs="" ;;
+            linux-*)      program=AVAAudioAtlas;     libs="libopenal.so" ;;
+            osx-*)        program=AVAAudioAtlas;     libs="libopenal.dylib" ;;
+          esac
+          python3 tools/check_single_file.py "publish/${{ matrix.rid }}/$program" $libs
       - name: Package
-        # Windows gets a zip; everything else a tar.gz, which keeps the executable bit.
+        # Windows gets a zip; everything else a tar.gz, which keeps the executable bit. On macOS the program
+        # goes in an app bundle, AVAAudioAtlas.app, with its icon, so Finder and the Dock show it and it opens
+        # without a Terminal window. Made on Linux, as AVAOmarchyAMP's was (GitHub's macOS runners are often
+        # unavailable): the SDK has already signed the program ad hoc, which Apple silicon needs to run it.
+        shell: bash
         run: |
           mkdir -p artifacts
+          # Debug symbols for the packed native libraries (Skia, HarfBuzz): ~100 MB no listener needs.
+          rm -f publish/${{ matrix.rid }}/*.pdb
           cp LICENSE THIRD-PARTY-NOTICES.md README.md publish/${{ matrix.rid }}/
           # The licences the notices point to.
           cp -r docs/licenses publish/${{ matrix.rid }}/
           name="AVAAudioAtlas-${{ matrix.rid }}"
+          version="$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' src/AudioAtlas.App/AudioAtlas.App.csproj)"
+          repo="$PWD"
           cd publish/${{ matrix.rid }}
           if [[ "${{ matrix.rid }}" == win-* ]]; then
             zip -9 -r "../../artifacts/$name.zip" .
+          elif [[ "${{ matrix.rid }}" == osx-* ]]; then
+            app=AVAAudioAtlas.app
+            mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
+            mv AVAAudioAtlas "$app/Contents/MacOS/AVAAudioAtlas"
+            chmod +x "$app/Contents/MacOS/AVAAudioAtlas"
+            cp "$repo/src/AudioAtlas.App/Assets/AppIcon.icns" "$app/Contents/Resources/AppIcon.icns"
+            sed "s/__VERSION__/$version/g" "$repo/packaging/macos/Info.plist" > "$app/Contents/Info.plist"
+            python3 -c "import plistlib, sys; plistlib.load(open(sys.argv[1], 'rb'))" "$app/Contents/Info.plist"
+            tar -czf "../../artifacts/$name.tar.gz" .
           else
             chmod +x AVAAudioAtlas
             tar -czf "../../artifacts/$name.tar.gz" .
@@ -116,7 +147,7 @@ jobs:
         run: |
           # Retry GitHub API calls a few times: a transient error must not leave a half-done release.
           retry() { for i in 1 2 3 4; do "$@" && return 0; echo "attempt $i failed: $*" >&2; sleep $((i * 15)); done; return 1; }
-          notes="Built automatically from ${GITHUB_SHA::7} on main. Unzip or untar and run AVAAudioAtlas (./AVAAudioAtlas on Linux and macOS, AVAAudioAtlas.exe on Windows). The user guide is AVAAudioAtlas-User-Guide.pdf."
+          notes="Built automatically from ${GITHUB_SHA::7} on main. Unzip or untar, then: on Windows run AVAAudioAtlas.exe; on macOS, if it says AVAAudioAtlas is damaged (it isn't signed with an Apple developer ID), run xattr -dr com.apple.quarantine AVAAudioAtlas.app in Terminal once, in the folder you unpacked it to, then open it; on Linux run ./AVAAudioAtlas, and ./AVAAudioAtlas install-desktop to add it to the app launcher. The user guide is AVAAudioAtlas-User-Guide.pdf."
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
             retry gh release create "$GITHUB_REF_NAME" artifacts/* --title "AVAAudioAtlas $GITHUB_REF_NAME" --generate-notes
           elif gh release view latest >/dev/null 2>&1; then

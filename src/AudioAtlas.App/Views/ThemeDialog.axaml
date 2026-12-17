@@ -7,7 +7,7 @@
         Width="560" Height="560" MinWidth="380" MinHeight="300"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False" CanMaximize="False"
         FontFamily="{StaticResource MonoFont}"
-        Icon="avares://AVAAudioAtlas/Assets/atlas.ico"
+        Icon="avares://AVAAudioAtlas/Assets/AppIcon.ico"
         Background="{DynamicResource AmpBackground}"
         Foreground="{DynamicResource AmpForeground}">
   <Grid RowDefinitions="Auto,*,Auto" Margin="14" RowSpacing="10">

@@ -714,12 +714,22 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public static string CleanDeviceName(string device) =>
         device.StartsWith("OpenAL Soft on ", StringComparison.Ordinal) ? device["OpenAL Soft on ".Length..] : device;
 
-    /// <summary>Plays through another output: the player is reopened there, and the station picks up again.</summary>
+    /// <summary>
+    /// False on macOS, where the sound always goes where System Settings › Sound sends it: there the output
+    /// button is hidden.
+    /// </summary>
+    public bool CanChooseOutput { get; init; } = !OperatingSystem.IsMacOS();
+
+    /// <summary>
+    /// Plays through another output. The sound moves there without stopping when the player can do that
+    /// (OpenAL Soft's reopen); otherwise the player is reopened there and the station picks up again.
+    /// </summary>
     public void ChooseOutput(string? device)
     {
-        if (device == _settings.OutputDevice) return;
+        if (!CanChooseOutput || device == _settings.OutputDevice) return;
         _settings.OutputDevice = device;
         RequestSave();
+        if (_player.IsAvailable && _player.SetOutputDevice(device)) return;
         var wasPlaying = _player.State == PlaybackState.Playing || _connecting;
         _generation++;
         Detach(_player);

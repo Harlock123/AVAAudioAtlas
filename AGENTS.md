@@ -40,13 +40,29 @@ docs/manual/build.sh                                # pictures (WindowTests with
     fresh 12 h), `Favicons` (logos: public addresses only via `ConnectCallback`, 1 MB, image magic).
   - Copied from AVAOmarchyAMP: `Equalizer`, `TimeStretcher`, `PlaylistFiles`, `Programs`,
     `ThemePalette`, `BuiltInThemes`; `YtDlp` trimmed to resolving; `Playlist` cut to its extensions.
-- `src/AudioAtlas.Audio`: AVAOmarchyAMP's `OmarchyAmp.Audio`, copied (fix both). The one addition:
-  `OpenAlPlayer.CreateOrSilent(deviceName)` and `OutputDevices()` for the output picker.
+- `src/AudioAtlas.Audio`: AVAOmarchyAMP's `OmarchyAmp.Audio`, copied (fix both). Both have the output
+  picker's `IPlayer.CanChooseOutput`/`OutputDevice`/`SetOutputDevice` (OpenAL Soft's `alcReopenDeviceSOFT`:
+  the sound moves without stopping) and `CreateOrSilent(deviceName)`, and both turn it off on macOS
+  (`OpenAlPlayer.OutputChoosable`). The difference: here the list is the static `OutputDevices()` (Silk's
+  Enumeration extension), and `MainViewModel.ChooseOutput` falls back to reopening the player and
+  reconnecting the station if the move fails.
 - `src/AudioAtlas.App` (assembly `AVAAudioAtlas`): `Controls/GlobeControl` (all globe drawing and
   pointer handling, Radio Atlas's `Globe.qml` in C#), `ViewModels/MainViewModel` (lists, search,
   countries, playing, favourites, outputs), `Views/MainWindow` (layout, keys, menus),
   `Views/AtlasStyles.axaml`, `Services/ThemeService` and `Views/ThemeDialog` (the picker; both copied
   from AVAOmarchyAMP, fix both), `App.ApplyAtlasColors`.
+- **The icon** is drawn in `src/AudioAtlas.App/Assets/AppIcon.svg` (and `AppIcon-small.svg` for 16 to 24 px);
+  `Assets/make-icons.sh` renders `AppIcon.ico` (the .exe's `ApplicationIcon` and every window's `Icon`),
+  `AppIcon.png` and `AppIcon.icns`; commit what it writes. On macOS the build (on Linux, like the rest:
+  GitHub's macOS runners are often unavailable) puts the program in `AVAAudioAtlas.app` with
+  `AppIcon.icns` and `packaging/macos/Info.plist`; the SDK has already signed it ad hoc. There's no
+  developer ID, so a downloaded copy is quarantined and macOS calls it "damaged": users clear it with
+  `xattr -dr com.apple.quarantine AVAAudioAtlas.app` (README, the guide's chapter 3, the release notes).
+  On Linux, `AVAAudioAtlas install-desktop` (`DesktopEntry`, handled in `Program`) writes
+  `~/.local/share/applications/avaaudioatlas.desktop` and the PNG; `StartupWMClass` is the assembly name.
+- **One self-extracting file.** Publish with both `IncludeNativeLibrariesForSelfExtract` and
+  `IncludeAllContentForSelfExtract`: the second makes `AppContext.BaseDirectory` the folder it unpacks to,
+  which is where Silk.NET looks for OpenAL. CI checks with `tools/check_single_file.py`.
 - `tests/AudioAtlas.Tests`: `CoreTests` (everything in Core), `WindowTests` (the one headless test:
   the real window against `FakeRadioBrowser`, and the guide's pictures when `MANUAL_SHOTS` is set),
   `LiveTests` (skipped unless `AUDIOATLAS_LIVE=1`).

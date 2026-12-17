@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
+  <!-- AppIcon.svg for the smallest sizes (16 to 24): the globe, one meridian and the equator, and the station playing. -->
+  <rect x="0" y="0" width="16" height="16" rx="3.5" fill="#1a1b26"/>
+  <rect x="0.5" y="0.5" width="15" height="15" rx="3" fill="none" stroke="#7aa2f7" stroke-opacity="0.6" stroke-width="1"/>
+  <circle cx="8" cy="8.5" r="5.5" fill="#1d2433" stroke="#a9b1d6" stroke-width="1"/>
+  <ellipse cx="8" cy="8.5" rx="2.2" ry="5.5" fill="none" stroke="#7aa2f7" stroke-opacity="0.7" stroke-width="0.9"/>
+  <line x1="2.5" y1="8.5" x2="13.5" y2="8.5" stroke="#7aa2f7" stroke-opacity="0.7" stroke-width="0.9"/>
+  <circle cx="10.2" cy="6" r="1.7" fill="#ff9e64"/>
+</svg>

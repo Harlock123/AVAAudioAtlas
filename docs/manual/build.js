@@ -139,7 +139,7 @@ Bullets([
   "**Search**: station names, countries and tags (genres) at once, with instant results from what's already loaded.",
   "**Random tuning** that avoids the stations you played lately.",
   "**Favourites and history**, kept between runs.",
-  "**The player**: the station's logo, what it's playing now (click it to copy), volume, mute, and a choice of audio output: speakers, headphones, HDMI, Bluetooth, or AirPlay speakers on Linux.",
+  "**The player**: the station's logo, what it's playing now (click it to copy), volume, mute, and on Linux and Windows a choice of audio output: speakers, headphones, HDMI, Bluetooth, or AirPlay speakers on Linux.",
   "**Every stream it can get**: MP3 stations are decoded by the app itself; AAC, Ogg, Opus and HLS stations through ffmpeg; playlists (M3U, PLS) are followed; a dropped stream reconnects by itself. The same engine as AVAOmarchyAMP.",
   "**Themes**: your Omarchy theme, followed when you switch it, or sixteen built-in themes, light and dark.",
 ]);
@@ -163,10 +163,15 @@ TableOf(["System", "Download"], [
 H2("Run it");
 Steps([
   "Unzip (Windows) or untar (macOS and Linux) the download into a folder of its own.",
-  "Run **AVAAudioAtlas.exe** on Windows, or `./AVAAudioAtlas` on macOS and Linux.",
+  "Run **AVAAudioAtlas.exe** on Windows, open **AVAAudioAtlas.app** on macOS, or run `./AVAAudioAtlas` on Linux.",
   "The globe fills with signals in a few seconds; click one to listen.",
 ]);
-Note("On macOS, the first time, right-click the program and choose **Open**, since it isn't signed by Apple. If macOS still refuses, run `xattr -dr com.apple.quarantine AVAAudioAtlas` in its folder. On Windows, SmartScreen may ask you to confirm too: choose **More info**, then **Run anyway**.");
+Note("On macOS the first time: the app isn't signed with an Apple developer ID, so macOS marks it as downloaded and then says it \u201cis damaged and can't be opened\u201d. It isn't damaged. Open Terminal in the folder the app is in, clear the mark once with the command below, then open it as usual.");
+Code(["xattr -dr com.apple.quarantine AVAAudioAtlas.app"]);
+Note("On Windows, SmartScreen may ask you to confirm: choose **More info**, then **Run anyway**.");
+H2("In the app launcher (Linux)");
+P("To list AVAAudioAtlas in your app launcher (Omarchy's included) with its icon, run this once from its folder. Run it again if you move the program; `uninstall-desktop` takes it out. On Windows and macOS the program has its icon already.");
+Code(["./AVAAudioAtlas install-desktop"]);
 H2("Optional helpers");
 P("Most stations send MP3, which AVAAudioAtlas decodes itself. Two free programs, if installed, let it play the rest:");
 Bullets([
@@ -285,8 +290,9 @@ H1("Volume and audio output");
 H2("Volume");
 P("Drag the slider, scroll over it, or press + and −. The speaker mutes and unmutes (M); moving the slider unmutes too. The volume is remembered.");
 H2("Audio output");
-P("The output button, beside the slider, lists every place the sound can go: **System default** (whatever your computer is set to use), then each speaker, headphone, HDMI, USB and Bluetooth output the computer has. The one in use has a tick. Choose another and the station carries on there at once.");
+P("On Linux and Windows the output button, beside the slider, lists every place the sound can go: **System default** (whatever your computer is set to use, followed as it changes), then each speaker, headphone, HDMI, USB and Bluetooth output the computer has. The list is read each time it opens, so headphones plugged in a moment ago are there. The one in use has a tick. Choose another and the sound moves there without a break.");
 P("The choice is remembered. If that output isn't there next time (a headset unplugged, say), the app plays through the system default instead, and lists the missing one as *not connected* so you can choose it again when it's back.");
+Note("On macOS there is no output button: the sound goes wherever System Settings › Sound sends it, so choose the output there.");
 H2("AirPlay speakers on Linux");
 P("On Linux with PipeWire, AirPlay speakers appear in the list once PipeWire offers them (Radio Atlas plays to them the same way). On Arch Linux, install `pipewire-zeroconf`, turn on its AirPlay (RAOP) discovery and restart PipeWire:");
 Code([
@@ -414,6 +420,8 @@ H3("Why isn't a station I know on the globe?");
 P("The globe shows about 5,500 of the most-listened stations, plus the countries you browse and your searches. Search for it, or click its country.");
 H3("Can I add my own station?");
 P("Add it to Radio Browser (radio-browser.info, **Add station**), where everyone can find it; it appears here within a day.");
+H3("macOS says AVAAudioAtlas is damaged.");
+P("It isn't: macOS says that about any downloaded app that isn't signed with an Apple developer ID. Clear the download mark once with `xattr -dr com.apple.quarantine AVAAudioAtlas.app` in Terminal, in the folder the app is in (chapter 3).");
 H3("My AirPlay speaker isn't listed.");
 P("On Linux, PipeWire has to offer it first (chapter 11). On macOS and Windows, AirPlay isn't offered as an ordinary output, so it can't be chosen here.");
 H3("The theme doesn't follow my desktop.");
