@@ -100,6 +100,9 @@ docs/manual/build.sh                                # pictures (WindowTests with
 - **The audio project is a copy.** Change AVAOmarchyAMP's too, or note why they differ.
 - **Windows x64/x86 OpenAL**: `Directory.Build.targets` swaps in the MinGW OpenAL Soft builds from
   `src/AudioAtlas.Audio/native` so the Visual C++ runtime isn't needed.
+- **Release notes.** A tagged release's notes start with `packaging/release-install.md` (how to install on each
+  system, the macOS `xattr` step included), then GitHub's generated changelog. Keep it in step with the README's
+  download section; the rolling `latest` pre-release carries a one-paragraph version in `build.yml`.
 - Package versions are central (`Directory.Packages.props`). Fixtures are real Radio Browser answers
   trimmed to the fields used, **with every address's query string removed**: some stations publish
   stream and logo addresses carrying play tokens (JWTs, keys), which secret scanners flag. Refresh them
