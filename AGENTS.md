@@ -53,10 +53,13 @@ docs/manual/build.sh                                # pictures (WindowTests with
   from AVAOmarchyAMP, fix both), `App.ApplyAtlasColors`.
 - **The icon** is drawn in `src/AudioAtlas.App/Assets/AppIcon.svg` (and `AppIcon-small.svg` for 16 to 24 px);
   `Assets/make-icons.sh` renders `AppIcon.ico` (the .exe's `ApplicationIcon` and every window's `Icon`),
-  `AppIcon.png` and `AppIcon.icns`; commit what it writes. On macOS the build (on Linux, like the rest:
-  GitHub's macOS runners are often unavailable) puts the program in `AVAAudioAtlas.app` with
-  `AppIcon.icns` and `packaging/macos/Info.plist`; the SDK has already signed it ad hoc. There's no
-  developer ID, so a downloaded copy is quarantined and macOS calls it "damaged": users clear it with
+  `AppIcon.png` and `AppIcon.icns`; commit what it writes. On macOS the build (`build.yml`, on a `macos-15`
+  runner; the rest on Linux) puts the program in `AVAAudioAtlas.app` with `AppIcon.icns` and
+  `packaging/macos/Info.plist`, then `codesign --force --sign -` seals the whole bundle ad hoc and
+  `codesign --verify --deep --strict` checks it; the arm64 build must start there (`--version`). There's no
+  developer ID or notarization, so a downloaded copy is quarantined: macOS won't open it the first time and
+  users click **Open Anyway** in System Settings › Privacy & Security. That button needs the sealed
+  signature: an unsealed bundle is called "damaged" instead, and the fallback is
   `xattr -dr com.apple.quarantine AVAAudioAtlas.app` (README, the guide's chapter 3, the release notes).
   On Linux, `AVAAudioAtlas install-desktop` (`DesktopEntry`, handled in `Program`) writes
   `~/.local/share/applications/avaaudioatlas.desktop` and the PNG; `StartupWMClass` is the assembly name.
@@ -101,7 +104,7 @@ docs/manual/build.sh                                # pictures (WindowTests with
 - **Windows x64/x86 OpenAL**: `Directory.Build.targets` swaps in the MinGW OpenAL Soft builds from
   `src/AudioAtlas.Audio/native` so the Visual C++ runtime isn't needed.
 - **Release notes.** A tagged release's notes start with `packaging/release-install.md` (how to install on each
-  system, the macOS `xattr` step included), then GitHub's generated changelog. Keep it in step with the README's
+  system, the macOS Open Anyway step included), then GitHub's generated changelog. Keep it in step with the README's
   download section; the rolling `latest` pre-release carries a one-paragraph version in `build.yml`.
 - Package versions are central (`Directory.Packages.props`). Fixtures are real Radio Browser answers
   trimmed to the fields used, **with every address's query string removed**: some stations publish

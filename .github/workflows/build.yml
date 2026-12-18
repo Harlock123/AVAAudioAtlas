@@ -38,7 +38,9 @@ jobs:
 
   publish:
     needs: [test]
-    runs-on: ubuntu-24.04  # pinned: ubuntu-latest moves to 26 on 2026-10-19
+    # The macOS builds are made on a Mac (Apple silicon), so Apple's own codesign can seal the app bundle and
+    # the arm64 one can be started there; the rest on Linux.
+    runs-on: ${{ startsWith(matrix.rid, 'osx-') && 'macos-15' || 'ubuntu-24.04' }}  # pinned: ubuntu-latest moves to 26 on 2026-10-19
     strategy:
       fail-fast: false
       matrix:
@@ -85,8 +87,9 @@ jobs:
       - name: Package
         # Windows gets a zip; everything else a tar.gz, which keeps the executable bit. On macOS the program
         # goes in an app bundle, AVAAudioAtlas.app, with its icon, so Finder and the Dock show it and it opens
-        # without a Terminal window. Made on Linux, as AVAOmarchyAMP's was (GitHub's macOS runners are often
-        # unavailable): the SDK has already signed the program ad hoc, which Apple silicon needs to run it.
+        # without a Terminal window. The SDK signs the program alone; codesign then signs the whole bundle (ad
+        # hoc: there's no developer ID), which seals Info.plist and the icon into the signature. A program
+        # signed alone inside an unsealed bundle makes macOS call the app damaged, with no Open Anyway.
         shell: bash
         run: |
           mkdir -p artifacts
@@ -109,7 +112,17 @@ jobs:
             cp "$repo/src/AudioAtlas.App/Assets/AppIcon.icns" "$app/Contents/Resources/AppIcon.icns"
             sed "s/__VERSION__/$version/g" "$repo/packaging/macos/Info.plist" > "$app/Contents/Info.plist"
             python3 -c "import plistlib, sys; plistlib.load(open(sys.argv[1], 'rb'))" "$app/Contents/Info.plist"
-            tar -czf "../../artifacts/$name.tar.gz" .
+            codesign --force --sign - "$app"
+            codesign --verify --deep --strict --verbose=2 "$app"
+            codesign --display --verbose=2 "$app" 2>&1 | grep -E '^(Identifier|Format|Signature|Sealed Resources)'
+            # The arm64 one runs here (the runner is Apple silicon): it must start and print its version.
+            if [[ "${{ matrix.rid }}" == osx-arm64 ]]; then
+              out="$("$app/Contents/MacOS/AVAAudioAtlas" --version)"
+              echo "$out"
+              [[ "$out" == "AVAAudioAtlas $version"* ]]
+            fi
+            # COPYFILE_DISABLE: no ._ AppleDouble files for the Mac's extended attributes.
+            COPYFILE_DISABLE=1 tar -czf "../../artifacts/$name.tar.gz" .
           else
             chmod +x AVAAudioAtlas
             tar -czf "../../artifacts/$name.tar.gz" .
@@ -150,7 +163,7 @@ jobs:
         run: |
           # Retry GitHub API calls a few times: a transient error must not leave a half-done release.
           retry() { for i in 1 2 3 4; do "$@" && return 0; echo "attempt $i failed: $*" >&2; sleep $((i * 15)); done; return 1; }
-          notes="Built automatically from ${GITHUB_SHA::7} on main. Unzip or untar, then: on Windows run AVAAudioAtlas.exe; on macOS, if it says AVAAudioAtlas is damaged (it isn't signed with an Apple developer ID), run xattr -dr com.apple.quarantine AVAAudioAtlas.app in Terminal once, in the folder you unpacked it to, then open it; on Linux run ./AVAAudioAtlas, and ./AVAAudioAtlas install-desktop to add it to the app launcher. The user guide is AVAAudioAtlas-User-Guide.pdf."
+          notes="Built automatically from ${GITHUB_SHA::7} on main. Unzip or untar, then: on Windows run AVAAudioAtlas.exe; on macOS, open AVAAudioAtlas.app; the first time macOS won't open it (it isn't signed with an Apple developer ID), so click Open Anyway in System Settings, Privacy & Security (if it says the app is damaged instead, run xattr -dr com.apple.quarantine AVAAudioAtlas.app in Terminal once, in the folder you unpacked it to); on Linux run ./AVAAudioAtlas, and ./AVAAudioAtlas install-desktop to add it to the app launcher. The user guide is AVAAudioAtlas-User-Guide.pdf."
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
             retry gh release create "$GITHUB_REF_NAME" artifacts/* --title "AVAAudioAtlas $GITHUB_REF_NAME" \
               --notes-file source/packaging/release-install.md --generate-notes  # how to install, then the changelog

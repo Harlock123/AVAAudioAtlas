@@ -6,11 +6,21 @@ namespace AudioAtlas.App;
 
 internal static class Program
 {
+    /// <summary>"0.2.0", from the project's Version.</summary>
+    public static string Version => typeof(Program).Assembly.GetName().Version is { } v ? $"{v.Major}.{v.Minor}.{v.Build}" : "?";
+
     [STAThread]
     public static int Main(string[] args)
     {
         // Linux: put the atlas in the app launcher, with its icon (or take it out).
         if (DesktopEntry.IsCommand(args)) return DesktopCommand(args[0].ToLowerInvariant());
+        // The build's check that a packed program starts (the macOS one is run on the Mac runner).
+        if (args is ["--version" or "-v"])
+        {
+            if (OperatingSystem.IsWindows()) AttachConsole(-1);
+            Console.WriteLine($"AVAAudioAtlas {Version}");
+            return 0;
+        }
 
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
         return 0;

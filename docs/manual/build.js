@@ -166,7 +166,8 @@ Steps([
   "Run **AVAAudioAtlas.exe** on Windows, open **AVAAudioAtlas.app** on macOS, or run `./AVAAudioAtlas` on Linux.",
   "The globe fills with signals in a few seconds; click one to listen.",
 ]);
-Note("On macOS the first time: the app isn't signed with an Apple developer ID, so macOS marks it as downloaded and then says it \u201cis damaged and can't be opened\u201d. It isn't damaged. Open Terminal in the folder the app is in, clear the mark once with the command below, then open it as usual.");
+Note("On macOS the first time: the app isn't signed with an Apple developer ID, so macOS won't open it (\u201cApple could not verify AVAAudioAtlas is free of malware\u201d). Choose **Done**, open **System Settings › Privacy & Security**, scroll down to the note about AVAAudioAtlas and click **Open Anyway** (and **Open Anyway** again, with your password). After that it opens like any other app.");
+Note("If macOS says instead that the app \u201cis damaged and can't be opened\u201d, it isn't damaged. Open Terminal in the folder the app is in, clear the download mark once with the command below, then open it as usual.");
 Code(["xattr -dr com.apple.quarantine AVAAudioAtlas.app"]);
 Note("On Windows, SmartScreen may ask you to confirm: choose **More info**, then **Run anyway**.");
 H2("In the app launcher (Linux)");
@@ -420,8 +421,8 @@ H3("Why isn't a station I know on the globe?");
 P("The globe shows about 5,500 of the most-listened stations, plus the countries you browse and your searches. Search for it, or click its country.");
 H3("Can I add my own station?");
 P("Add it to Radio Browser (radio-browser.info, **Add station**), where everyone can find it; it appears here within a day.");
-H3("macOS says AVAAudioAtlas is damaged.");
-P("It isn't: macOS says that about any downloaded app that isn't signed with an Apple developer ID. Clear the download mark once with `xattr -dr com.apple.quarantine AVAAudioAtlas.app` in Terminal, in the folder the app is in (chapter 3).");
+H3("macOS won't open AVAAudioAtlas, or says it is damaged.");
+P("macOS holds back any downloaded app that isn't signed with an Apple developer ID. After the first try, click **Open Anyway** in **System Settings › Privacy & Security**. If it says the app is damaged, it isn't: clear the download mark once with `xattr -dr com.apple.quarantine AVAAudioAtlas.app` in Terminal, in the folder the app is in (chapter 3).");
 H3("My AirPlay speaker isn't listed.");
 P("On Linux, PipeWire has to offer it first (chapter 11). On macOS and Windows, AirPlay isn't offered as an ordinary output, so it can't be chosen here.");
 H3("The theme doesn't follow my desktop.");
