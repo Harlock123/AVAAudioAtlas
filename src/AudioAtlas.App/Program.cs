@@ -6,7 +6,7 @@ namespace AudioAtlas.App;
 
 internal static class Program
 {
-    /// <summary>"0.2.0", from the project's Version.</summary>
+    /// <summary>"0.3.0", from the project's Version.</summary>
     public static string Version => typeof(Program).Assembly.GetName().Version is { } v ? $"{v.Major}.{v.Minor}.{v.Build}" : "?";
 
     [STAThread]
