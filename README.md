@@ -73,8 +73,11 @@ proper releases.
   RAOP module offers them. On macOS the button is hidden: choose the output in System Settings → Sound.
 - **Every stream AVAOmarchyAMP plays**: MP3 decoded in managed code with ICY "now playing" titles;
   AAC, Ogg, Opus, FLAC and HLS through `ffmpeg`; M3U and PLS playlists followed; pages on YouTube and
-  similar sites through `yt-dlp`; a dropped stream reconnects by itself, up to three times. A station
-  that can't play stays chosen with the reason: play retries, next moves on (Radio Atlas's rule).
+  similar sites through `yt-dlp`; a dropped stream reconnects by itself, up to three times, and one that
+  goes quiet (no sound for 20 seconds, or none 15 seconds after answering) counts as dropped. When
+  Radio Browser's resolved address fails, the station's own published one is tried. A station that
+  can't play stays chosen with the reason: play retries, next moves on (Radio Atlas's rule), and an
+  "out to lunch" card says what went wrong in plain words, with Try again, Next station and Close.
 - **Themes**: the theme button opens AVAOmarchyAMP's picker, every theme as a card in its own colours,
   tried on live (OK keeps it, Cancel puts the old one back; T skips to the next). **System** wears your Omarchy theme (`~/.local/state/omarchy/current/theme/colors.toml`)
   and follows it; elsewhere it's dark or light as the computer is set. Or one of the sixteen built-in
@@ -88,6 +91,18 @@ proper releases.
 | Favourites | Recent | The controls page |
 |---|---|---|
 | ![The Favorites tab](docs/manual/images/favorites.png) | ![The Recent tab](docs/manual/images/recent.png) | ![The controls page](docs/manual/images/help.png) |
+
+### When a station won't play
+
+Stations come and go. After its retries (and the station's own published address, when Radio
+Browser's resolved one has gone stale), a station that still won't play brings up the "out to lunch"
+card: a radio tower gone quiet with a sign swinging from its arm (*Out to lunch*, *Gone fishing*,
+*Missing in action* or *Back in 5 minutes*), what went wrong in plain words, and the reason in red.
+**Try again** (Enter) starts it from scratch, **Next station** moves on, and **Close** (Escape, or a
+click beside the card) leaves the reason in the player. A station that answers but sends no sound
+counts as a failure too, after 15 seconds at the start or 20 seconds of silence once playing.
+
+![The out-to-lunch card: Classic Vinyl HD didn't answer](docs/manual/images/outage-card.png)
 
 ### Themes
 
@@ -155,6 +170,9 @@ web page. Both are found on the `PATH` (and Homebrew's folders on macOS, `~/.loc
   never overwritten silently.
 - Station lists (the world and each country, fresh for 12 hours) and logos: `~/.cache/AVAAudioAtlas`
   (`%LOCALAPPDATA%\AVAAudioAtlas\Cache`, `~/Library/Caches/AVAAudioAtlas`).
+- A log, `AVAAudioAtlas.log`, in that same folder: why stations didn't play, with ffmpeg's own error
+  lines. Past 1 MB it's kept as `AVAAudioAtlas.log.old` and a new one starts. Stream addresses in it
+  can carry a station's play token, so look before sharing it.
 
 ## Data and privacy
 

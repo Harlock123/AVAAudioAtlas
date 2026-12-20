@@ -15,6 +15,8 @@ if [[ "${1:-}" != "--no-shots" ]]; then
   MANUAL_SHOTS="$images" dotnet test "$repo/tests/AudioAtlas.Tests" --filter "FullyQualifiedName~WindowTests" -v q
   # The player panel, cut from the window (1180 x 760: the right-hand column from x 790, the player from y 645).
   magick "$images/playing.png" -crop 390x115+790+645 +repage "$images/player-panel.png"
+  # The "out to lunch" card, cut from the window (centred in 1180 x 760, its border included).
+  magick "$images/outage.png" -crop 424x362+378+199 +repage "$images/outage-card.png"
   # The theme gallery: System (Omarchy's Tokyo Night here) and eleven built-in themes, each named in
   # its corner, three to a row. The full-size pictures of the extra themes are only for this.
   font="$(fc-match -f '%{file}' monospace)"

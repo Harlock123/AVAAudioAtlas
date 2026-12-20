@@ -22,6 +22,8 @@ internal static class Program
             return 0;
         }
 
+        // Why a station wouldn't play, ffmpeg's own error lines and the like: ~/.cache/AVAAudioAtlas/AVAAudioAtlas.log.
+        using var log = LogFile.Start(AtlasPaths.CacheFolder);
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
         return 0;
     }

@@ -263,11 +263,16 @@ TableOf(["Control", "What it does"], [
 H2("What it's playing");
 P("Under the station's name is the song or programme, as the station sends it, split into artist and title when it can tell. Click it to copy it, to look it up later. The line under that says **Live**, the bit rate, and how many stations are queued for Next and Previous; or **Connecting…**, **Buffering…**, **Paused** or **Stopped**.");
 H2("When a station won't play");
-P("Stations come and go. If a stream drops while playing, the app reconnects by itself, up to three times, waiting a little longer each time. If a station can't be played at all, it stays chosen and the player says why in red: press play to try it again, or next for another station.");
+P("Stations come and go. If a stream drops while playing, the app reconnects by itself, up to three times, waiting a little longer each time. A station that answers but sends no sound counts as dropped too: after 15 seconds with nothing at the start, or 20 seconds of silence once playing. When the address Radio Browser worked out fails, the address the station published itself is tried before giving up.");
+P("If a station can't be played at all, it stays chosen, the player says why in red, and a card comes up: a radio tower gone quiet, a sign hung on it (*Out to lunch*, *Gone fishing*, *Missing in action* or *Back in 5 minutes*), and what went wrong in plain words. **Try again** (or Enter) starts it from scratch, **Next station** moves on, and **Close** (or Escape, or a click beside the card) leaves the reason in the player.");
+Img("outage.png", "A station that won't play: the card over the window, with the reason in red and the three choices.");
+P("Close up, the card says which station it is, what probably happened, and the exact reason:");
+Img("outage-card.png", "The card for a station that didn't answer: Nobody's home.", 3.6);
 Bullets([
   "*It needs ffmpeg*: the station sends AAC, Ogg, Opus or HLS (chapter 3).",
   "*The server said 404* (or another number): the station's address has gone; Radio Browser usually catches up within a day.",
   "*Can't connect* or *The station didn't answer*: the station is down, or your network blocks it.",
+  "*The station answered but sent no audio* or *went quiet*: it's overloaded, between programmes, or doesn't stream to your country.",
 ]);
 H2("What it can play");
 P("Anything AVAOmarchyAMP can: MP3 streams with their now-playing titles (decoded by the app itself); AAC, AAC+, Ogg Vorbis, Opus, FLAC and HLS streams through ffmpeg; M3U and PLS playlists (the first stream in them); and, through yt-dlp, a station that is really a page on YouTube or a similar site.");

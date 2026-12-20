@@ -16,6 +16,15 @@ public sealed partial record Station
     public required string Name { get; init; }
     /// <summary>The stream (Radio Browser's resolved address when it has one), always http(s).</summary>
     public required string Url { get; init; }
+    /// <summary>
+    /// The address the station itself published, when Radio Browser resolved it to a different <see cref="Url"/>;
+    /// otherwise empty. A resolved address can go stale (a session token, a moved relay) while this one still
+    /// works, so it's the one tried when <see cref="Url"/> fails.
+    /// </summary>
+    public string PublishedUrl { get; init; } = "";
+
+    /// <summary>The addresses to try, in order: <see cref="Url"/>, then <see cref="PublishedUrl"/> when there is one.</summary>
+    public IReadOnlyList<string> StreamUrls => PublishedUrl.Length > 0 ? [Url, PublishedUrl] : [Url];
     public string Homepage { get; init; } = "";
     public string Favicon { get; init; } = "";
     public string Country { get; init; } = "";
@@ -64,7 +73,8 @@ public sealed partial record Station
         var uuid = Str(o["stationuuid"], 64);
         if (!IsUuid(uuid)) return null;
         var resolved = Str(o["url_resolved"], 2048);
-        var url = PlaylistFiles.IsUrl(resolved) ? resolved : Str(o["url"], 2048);
+        var published = Str(o["url"], 2048);
+        var url = PlaylistFiles.IsUrl(resolved) ? resolved : published;
         if (!PlaylistFiles.IsUrl(url)) return null;
         var name = StationText.Clean(Str(o["name"], 300));
         if (name.Length == 0) return null;
@@ -77,6 +87,7 @@ public sealed partial record Station
             Uuid = uuid.ToLowerInvariant(),
             Name = name,
             Url = url,
+            PublishedUrl = Alternative(url, published),
             Homepage = Http(Str(o["homepage"], 2048)),
             Favicon = Http(Str(o["favicon"], 2048)),
             Country = StationText.Clean(Str(o["country"], 120)),
@@ -114,6 +125,7 @@ public sealed partial record Station
         {
             ["uuid"] = Uuid, ["name"] = Name, ["url"] = Url,
         };
+        if (PublishedUrl.Length > 0) o["publishedUrl"] = PublishedUrl;
         void Add(string key, string value) { if (value.Length > 0) o[key] = value; }
         Add("homepage", Homepage); Add("favicon", Favicon); Add("country", Country); Add("countryCode", CountryCode);
         Add("state", State); Add("language", Language); Add("tags", Tags); Add("codec", Codec);
@@ -136,7 +148,7 @@ public sealed partial record Station
         if (lat is not { } la || lon is not { } lo || la is < -90 or > 90 || lo is < -180 or > 180) lat = lon = null;
         return new Station
         {
-            Uuid = uuid.ToLowerInvariant(), Name = name, Url = url,
+            Uuid = uuid.ToLowerInvariant(), Name = name, Url = url, PublishedUrl = Alternative(url, Str(o["publishedUrl"], 2048)),
             Homepage = Http(Str(o["homepage"], 2048)), Favicon = Http(Str(o["favicon"], 2048)),
             Country = StationText.Clean(Str(o["country"], 120)), CountryCode = CountryCodePattern().IsMatch(code) ? code : "",
             State = StationText.Clean(Str(o["state"], 120)), Language = StationText.Clean(Str(o["language"], 120)),
@@ -166,6 +178,10 @@ public sealed partial record Station
     public static bool IsUuid(string s) => s.Length is >= 20 and <= 64 && UuidPattern().IsMatch(s);
 
     private static string Http(string s) => PlaylistFiles.IsUrl(s) ? s : "";
+
+    /// <summary>A second address worth trying: an http(s) one that isn't <paramref name="url"/>, else empty.</summary>
+    private static string Alternative(string url, string other) =>
+        PlaylistFiles.IsUrl(other) && !string.Equals(other, url, StringComparison.Ordinal) ? other : "";
 
     private static string Str(JsonNode? node, int limit) =>
         node is JsonValue v && v.GetValueKind() == JsonValueKind.String && v.GetValue<string>() is { } s

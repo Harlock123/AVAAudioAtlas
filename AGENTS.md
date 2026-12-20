@@ -84,6 +84,13 @@ docs/manual/build.sh                                # pictures (WindowTests with
   on every drag frame. A ring crossing the limb is closed along the edge the short way (`Ring`).
 - **Animations run on `RequestAnimationFrame`** (zoom 180 ms, focus glide 420 ms, coasting); a stalled
   frame (over 0.1 s) ends coasting rather than jumping.
+- **A station that won't play** gets each of `Station.StreamUrls` (Radio Browser's resolved address, then
+  the station's published one) before the reconnects; after the last, `Fail` sets `Outage` (Core: the
+  sign, headline and explanation from our own error messages) and the window shows the card over
+  everything but the controls page. Any next step clears it. The engine turns silence into errors:
+  `HttpSource` gives an MP3 station 15 s for its first frame, ffmpeg gets `-rw_timeout`, and
+  `BufferedDecoder` ends a live stream that has buffered nothing for 20 s, so the reconnect path runs.
+  Trace output goes to `LogFile` (`AVAAudioAtlas.log` in the cache folder).
 - **Station text is community supplied.** Show it as text only; `Station` bounds every field and
   accepts only http(s) addresses and UUID-shaped ids.
 - **Logos never reach private addresses**: `Favicons.IsPublic` is checked in the connect callback

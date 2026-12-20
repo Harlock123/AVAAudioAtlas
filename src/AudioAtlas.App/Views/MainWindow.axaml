@@ -166,6 +166,55 @@
       </Grid>
     </Grid>
 
+    <!-- A station that couldn't be played: the "out to lunch" card, over everything but the controls page. -->
+    <Panel x:Name="OutageCard" IsVisible="{Binding OutageVisible}">
+      <Border Background="{DynamicResource AtlasScrim}" PointerPressed="OnOutageBackdropPressed" />
+      <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <Border MaxWidth="440" Margin="16" Padding="22,18" HorizontalAlignment="Center" VerticalAlignment="Center"
+                Background="{DynamicResource AmpBackground}" BorderBrush="{DynamicResource AtlasFaint}" BorderThickness="1" CornerRadius="3">
+          <StackPanel Spacing="10">
+            <!-- A radio tower gone quiet: dead signal arcs, an unlit beacon, a sign swinging from its arm, lunch at its foot. -->
+            <Viewbox MaxHeight="150" Stretch="Uniform">
+              <Canvas Width="260" Height="170">
+                <Path Classes="art" Stroke="{DynamicResource AtlasFaint}" StrokeDashArray="1.5,2.5"
+                      Data="M117,28 Q111,21 117,14 M110,33 Q100,21 110,9 M143,28 Q149,21 143,14 M150,33 Q160,21 150,9" />
+                <Ellipse Canvas.Left="127" Canvas.Top="14" Width="6" Height="6" Stroke="{DynamicResource AtlasUrgent}" StrokeThickness="1.4" />
+                <Path Classes="art" Stroke="{DynamicResource AtlasDim}"
+                      Data="M130,34 V20 M130,34 L104,162 M130,34 L156,162 M122.3,72 H137.7 M115.2,107 H144.8 M108.1,142 H151.9 M122.3,72 L144.8,107 L108.1,142 M137.7,72 L115.2,107 L151.9,142 M137.7,72 H252" />
+                <Path Classes="art" Stroke="{DynamicResource AtlasFaint}" Data="M24,162 H236" />
+                <!-- Lunch: a cup of something hot on a saucer. -->
+                <Path Classes="art" Stroke="{DynamicResource AtlasDim}" Data="M52,141 H72 L70,159 H54 Z M72,145 Q80,147 71,154 M48,161 H76" />
+                <Path Classes="art" Stroke="{DynamicResource AmpAccent}" Data="M58,135 Q55,130 58,125 Q61,120 58,115 M66,135 Q63,130 66,125 Q69,120 66,115" />
+                <!-- The sign, hung by two chains from the arm. -->
+                <Canvas Classes="swing" Classes.on="{Binding OutageVisible}" Canvas.Left="134" Canvas.Top="72" Width="120" Height="54"
+                        RenderTransformOrigin="50%,0%">
+                  <Canvas.RenderTransform><RotateTransform /></Canvas.RenderTransform>
+                  <Path Classes="art" Stroke="{DynamicResource AtlasDim}" StrokeThickness="1" StrokeDashArray="1.2,1.2" Data="M10,0 V20 M110,0 V20" />
+                  <Border Canvas.Top="20" Width="120" Height="32" CornerRadius="2" Background="{DynamicResource AtlasFavorite}">
+                    <StackPanel VerticalAlignment="Center" Spacing="1">
+                      <TextBlock Classes="mono" Text="{Binding Outage.Sign, FallbackValue=''}" FontSize="9" FontWeight="Bold" LetterSpacing="0.6"
+                                 HorizontalAlignment="Center" Foreground="{DynamicResource AmpBackground}" />
+                      <TextBlock Classes="mono" Text="&#x2014; THE MANAGEMENT" FontSize="5.5" LetterSpacing="0.6"
+                                 HorizontalAlignment="Center" Foreground="{DynamicResource AmpBackground}" />
+                    </StackPanel>
+                  </Border>
+                </Canvas>
+              </Canvas>
+            </Viewbox>
+            <TextBlock Classes="caption" Text="{Binding Outage.StationName, FallbackValue=''}" TextTrimming="CharacterEllipsis" />
+            <TextBlock Classes="heading" FontSize="16" LetterSpacing="0.5" Text="{Binding Outage.Headline, FallbackValue=''}" TextWrapping="Wrap" />
+            <TextBlock Classes="mono" FontSize="12" Text="{Binding Outage.Explanation, FallbackValue=''}" TextWrapping="Wrap" />
+            <TextBlock Classes="caption error" Text="{Binding Outage.Reason, FallbackValue=''}" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" />
+            <WrapPanel HorizontalAlignment="Right" Margin="0,6,0,0" ItemSpacing="8" LineSpacing="8">
+              <Button Classes="card" Content="Close" ToolTip.Tip="Escape" Command="{Binding DismissOutageCommand}" />
+              <Button Classes="card" Content="Next station" Command="{Binding NextCommand}" />
+              <Button x:Name="OutageRetry" Classes="card primary" Content="Try again" Command="{Binding RetryOutageCommand}" />
+            </WrapPanel>
+          </StackPanel>
+        </Border>
+      </ScrollViewer>
+    </Panel>
+
     <!-- The controls page (?), over everything. -->
     <Border x:Name="Help" IsVisible="{Binding HelpVisible}" Background="{DynamicResource AmpBackground}" PointerPressed="OnHelpPressed">
       <ScrollViewer HorizontalScrollBarVisibility="Disabled">

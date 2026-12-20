@@ -112,6 +112,12 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [ObservableProperty] public partial double Volume { get; set; }
     [ObservableProperty] public partial bool IsMuted { get; set; }
     [ObservableProperty] public partial bool HelpVisible { get; set; }
+    /// <summary>The "out to lunch" card: set when a station can't be played after its retries, cleared by any next step.</summary>
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(OutageVisible))] public partial Outage? Outage { get; set; }
+    public bool OutageVisible => Outage is not null;
+
+    /// <summary>The wait before the first reconnect; each later one waits one step longer (2 s, 4 s, 6 s).</summary>
+    public TimeSpan ReconnectStep { get; init; } = TimeSpan.FromSeconds(2);
 
     public string PlayingName => Playing?.Name ?? "Nothing playing";
     public bool HasPlaying => Playing is not null;
@@ -488,22 +494,35 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     {
         var generation = ++_generation;
         _player.Stop();
+        Outage = null;
         _connecting = true;
         IsPlaying = false;
         TrackLine = "";
         SetPlayerStatus(_reconnects > 0 ? $"Reconnecting ({_reconnects}/{MaxReconnects})…" : "Connecting…");
-        IAudioDecoder decoder;
-        try
+        IAudioDecoder? decoder = null;
+        var url = station.Url;
+        Exception? failure = null;
+        // Radio Browser's resolved address first, then the one the station published (resolved ones go stale).
+        foreach (var candidate in station.StreamUrls)
         {
-            decoder = await Task.Run(() => _openStream(station.Url));
+            try
+            {
+                decoder = await Task.Run(() => _openStream(candidate));
+                url = candidate;
+                break;
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                if (generation != _generation) return;
+                Trace.WriteLine($"Could not open {candidate}: {ex}");
+                failure ??= ex; // the first address's reason is the one to show
+            }
         }
-        catch (Exception ex) when (ex is not OutOfMemoryException)
+        if (decoder is null)
         {
-            if (generation != _generation) return;
             _connecting = false;
-            Trace.WriteLine($"Could not open {station.Url}: {ex}");
-            if (ex is not YtDlpException && await TryReconnect(generation, station)) return;
-            Fail(ex.Message);
+            if (failure is not YtDlpException && await TryReconnect(generation, station)) return;
+            Fail(failure?.Message ?? "The station couldn't be opened.");
             return;
         }
         if (generation != _generation)
@@ -514,7 +533,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _connecting = false;
         try
         {
-            _player.Play(decoder, station.Url);
+            _player.Play(decoder, url);
         }
         catch (InvalidOperationException ex)
         {
@@ -530,7 +549,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         if (_reconnects >= MaxReconnects) return false;
         _reconnects++;
         SetPlayerStatus($"The stream dropped. Reconnecting ({_reconnects}/{MaxReconnects})…");
-        await Task.Delay(TimeSpan.FromSeconds(2 * _reconnects));
+        await Task.Delay(ReconnectStep * _reconnects);
         if (generation != _generation || Playing?.Uuid != station.Uuid) return true; // moved on
         Open(station);
         return true;
@@ -542,7 +561,22 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _error = message;
         IsPlaying = false;
         SetPlayerStatus($"Can't play: {message} Press play to retry, or next for another station.", error: true);
+        if (Playing is { } station) Outage = Outage.For(station, message);
     }
+
+    /// <summary>The card's Try again: the station from the start, with its retries back.</summary>
+    [RelayCommand]
+    private void RetryOutage()
+    {
+        Outage = null;
+        if (Playing is not { } station || _connecting) return;
+        _reconnects = 0;
+        Open(station);
+    }
+
+    /// <summary>The card's Close (or Escape): the failure stays in the player panel's status line.</summary>
+    [RelayCommand]
+    private void DismissOutage() => Outage = null;
 
     private void SetPlayerStatus(string text, bool error = false)
     {
@@ -579,6 +613,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     {
         _generation++; // cancels a connect or reconnect in progress
         _connecting = false;
+        Outage = null;
         _player.Stop();
         IsPlaying = false;
         TrackLine = "";

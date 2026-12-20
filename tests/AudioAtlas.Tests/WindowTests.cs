@@ -2,6 +2,7 @@ using System.Net;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
+using Avalonia.Input;
 using Avalonia.Threading;
 using AudioAtlas.App;
 using AudioAtlas.App.Controls;
@@ -45,10 +46,14 @@ public sealed class WindowTests
         var fake = new FakeRadioBrowser();
         var browser = new RadioBrowser(new HttpClient(fake), ["de1.test"]);
         var settings = new AtlasSettings { Volume = 0.72 };
+        var unreachable = new System.Collections.Concurrent.ConcurrentDictionary<string, bool>(); // addresses that "don't answer"
         var vm = new MainViewModel(player, settings, Path.Combine(temp, "settings.json"), browser,
             new StationCache(Path.Combine(temp, "cache")), new Favicons(Path.Combine(temp, "logos"), new HttpClient(new NoLogos())),
             createPlayer: _ => new ShotPlayer { CanReopen = true }, listOutputs: () => ["OpenAL Soft on Built-in Audio Analog Stereo", "OpenAL Soft on HDMI / DisplayPort 1"],
-            openStream: _ => new Silence());
+            openStream: url => unreachable.ContainsKey(url) ? throw new IOException("The station didn't answer.") : new Silence())
+        {
+            ReconnectStep = TimeSpan.FromMilliseconds(20),
+        };
         vm.ThemeChosen += theme.Use;
         var w = new MainWindow { DataContext = vm, ThemeSource = theme, Width = 1180, Height = 760 };
         w.Show();
@@ -166,6 +171,36 @@ public sealed class WindowTests
             vm.HelpVisible = true;
             Shot(w, shots, "help");
             vm.HelpVisible = false;
+
+            // A stale resolved address: the station's own published one plays instead.
+            var stale = vm.GlobeStations.First(s => s.PublishedUrl.Length > 0);
+            unreachable[stale.Url] = true;
+            vm.Play(stale, [stale]);
+            Until(() => vm.Player.State == PlaybackState.Playing && vm.Player.CurrentPath == stale.PublishedUrl);
+            Assert.False(vm.OutageVisible);
+
+            // A station that won't play at all: its retries, then the "out to lunch" card, which has the keyboard.
+            var dead = vm.GlobeStations.First(s => s.PublishedUrl.Length == 0 && s.Name.Length is > 6 and < 24 && s.CountryCode == "US");
+            unreachable[dead.Url] = true;
+            vm.Play(dead, [dead]);
+            Until(() => vm.OutageVisible);
+            Assert.Equal(dead.Name, vm.Outage!.StationName);
+            Assert.Equal("Nobody's home.", vm.Outage.Headline);
+            Assert.Contains(vm.Outage.Sign, Outage.Signs);
+            Assert.Contains("didn't answer", vm.PlayerStatus);
+            Settle();
+            Assert.True(w.FindControl<Button>("OutageRetry")!.IsFocused);
+            Shot(w, shots, "outage");
+            // Escape closes it; the reason stays in the player's status line.
+            w.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
+            Settle();
+            Assert.False(vm.OutageVisible);
+            Assert.Contains("didn't answer", vm.PlayerStatus);
+            // Back on the air: Try again plays it.
+            unreachable.TryRemove(dead.Url, out _);
+            vm.RetryOutageCommand.Execute(null);
+            Until(() => vm.Player.State == PlaybackState.Playing && vm.Player.CurrentPath == dead.Url);
+            Assert.False(vm.OutageVisible);
 
             vm.Play(kexp.Station, [kexp.Station]);
             Until(() => vm.Player.State == PlaybackState.Playing);

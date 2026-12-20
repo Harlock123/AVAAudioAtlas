@@ -88,9 +88,17 @@ public sealed partial class MainWindow : Window
     protected override void OnDataContextChanged(EventArgs e)
     {
         base.OnDataContextChanged(e);
-        if (_vm is not null) _vm.FocusRequested -= OnFocusRequested;
+        if (_vm is not null)
+        {
+            _vm.FocusRequested -= OnFocusRequested;
+            _vm.PropertyChanged -= OnViewModelChanged;
+        }
         _vm = DataContext as MainViewModel;
-        if (_vm is not null) _vm.FocusRequested += OnFocusRequested;
+        if (_vm is not null)
+        {
+            _vm.FocusRequested += OnFocusRequested;
+            _vm.PropertyChanged += OnViewModelChanged;
+        }
     }
 
     private void OnFocusRequested(double latitude, double longitude) => Globe.Focus(latitude, longitude);
@@ -132,6 +140,7 @@ public sealed partial class MainWindow : Window
         if (e.Key == Key.Escape)
         {
             if (vm.HelpVisible) vm.HelpVisible = false;
+            else if (vm.OutageVisible) vm.DismissOutageCommand.Execute(null);
             else if (vm.Query.Length > 0 || vm.ActiveCountry is not null) vm.ClearFilters();
             else if (typing) List.Focus();
             e.Handled = true;
@@ -211,6 +220,20 @@ public sealed partial class MainWindow : Window
     }
 
     private void OnHelpPressed(object? sender, PointerPressedEventArgs e) => e.Handled = true;
+
+    /// <summary>The "out to lunch" card takes the keyboard when it comes up: Enter tries again, Escape closes it.</summary>
+    private void OnViewModelChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(MainViewModel.OutageVisible) && _vm is { OutageVisible: true })
+            Avalonia.Threading.Dispatcher.UIThread.Post(() => OutageRetry.Focus());
+    }
+
+    /// <summary>A click beside the card closes it, as Escape does.</summary>
+    private void OnOutageBackdropPressed(object? sender, PointerPressedEventArgs e)
+    {
+        _vm?.DismissOutageCommand.Execute(null);
+        e.Handled = true;
+    }
 
     /// <summary>The theme button: AVAOmarchyAMP's picker, every theme as a card in its own colours, tried on live.</summary>
     private async void OnThemeClick(object? sender, RoutedEventArgs e)

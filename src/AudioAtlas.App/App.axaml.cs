@@ -34,7 +34,7 @@ public sealed class App : Application
 
     /// <summary>
     /// The colours Radio Atlas adds to the theme's: dimmed and faint text (56% and 12% of it), the
-    /// warning red, the favourite star's gold, and the map's own background.
+    /// warning red, the favourite star's gold, the map's own background, and the backdrop behind a card.
     /// </summary>
     public static void ApplyAtlasColors(ThemePalette p)
     {
@@ -47,5 +47,6 @@ public sealed class App : Application
         r["AtlasUrgent"] = new SolidColorBrush(Color.Parse(p.BarHigh));
         r["AtlasFavorite"] = new SolidColorBrush(Color.Parse(p.Dark ? "#f2c94c" : "#8a6100"));
         r["AtlasMap"] = new SolidColorBrush(Color.Parse(p.Dark ? "#090a0c" : "#e7e6e1"));
+        r["AtlasScrim"] = new SolidColorBrush(Color.Parse(p.Background), 0.78);
     }
 }
