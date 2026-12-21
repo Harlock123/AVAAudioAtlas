@@ -19,10 +19,12 @@ internal static class Program
         {
             if (OperatingSystem.IsWindows()) AttachConsole(-1);
             Console.WriteLine($"AVAAudioAtlas {Version}");
+            // Loads the packed-in decoder, so the build's check covers it too.
+            Console.WriteLine(AudioAtlas.Audio.LibAv.Version is { } ffmpeg ? $"Built-in FFmpeg {ffmpeg}" : "Built-in FFmpeg: missing");
             return 0;
         }
 
-        // Why a station wouldn't play, ffmpeg's own error lines and the like: ~/.cache/AVAAudioAtlas/AVAAudioAtlas.log.
+        // Why a station wouldn't play and the like: ~/.cache/AVAAudioAtlas/AVAAudioAtlas.log.
         using var log = LogFile.Start(AtlasPaths.CacheFolder);
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
         return 0;

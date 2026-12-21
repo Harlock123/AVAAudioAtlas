@@ -50,6 +50,52 @@ public sealed class LiveTests
         Assert.Fail("No station played: " + string.Join("; ", errors));
     }
 
+    /// <summary>Real stations of each kind the built-in FFmpeg is there for, until one of each plays two seconds.</summary>
+    [Theory]
+    [InlineData("AAC+")]
+    [InlineData("AAC")]
+    [InlineData("OGG")]
+    [InlineData("HLS")]
+    public async Task DecodesRealStationsWithTheBuiltInFfmpeg(string kind)
+    {
+        if (Environment.GetEnvironmentVariable("AUDIOATLAS_LIVE") != "1") Assert.Skip("Set AUDIOATLAS_LIVE=1 to use the network.");
+        Assert.True(LibAv.IsAvailable, "Build the built-in FFmpeg first (native/ffmpeg/build.sh).");
+        var ct = TestContext.Current.CancellationToken;
+        var browser = new RadioBrowser(RadioBrowser.CreateClient());
+        var stations = (await browser.WorldAsync(ct)).Concat(await browser.WorldPageAsync(500, ct)).Concat(await browser.WorldPageAsync(1000, ct));
+        var candidates = kind == "HLS"
+            ? stations.Where(s => s.Url.Contains(".m3u8", StringComparison.OrdinalIgnoreCase))
+            : stations.Where(s => s.Codec == kind && !s.Url.Contains(".m3u8", StringComparison.OrdinalIgnoreCase));
+        var errors = new List<string>();
+        foreach (var station in candidates.Take(6))
+        {
+            try
+            {
+                using var decoder = await Task.Run(() => AudioDecoders.Open(station.Url), ct);
+                var buffer = new float[4096 * decoder.Channels];
+                var frames = 0L;
+                var peak = 0f;
+                var until = DateTime.UtcNow.AddSeconds(20);
+                while (frames < decoder.SampleRate * 2 && DateTime.UtcNow < until)
+                {
+                    var read = decoder.Read(buffer);
+                    if (read == 0) await Task.Delay(50, ct);
+                    for (var i = 0; i < read; i++) peak = Math.Max(peak, Math.Abs(buffer[i]));
+                    frames += read / decoder.Channels;
+                }
+                if (frames < decoder.SampleRate * 2) { errors.Add($"{station.Name}: only {frames} frames"); continue; }
+                var live = decoder as ILiveDecoder;
+                TestContext.Current.SendDiagnosticMessage($"{kind}: {station.Name} played (peak {peak:0.00}, {live?.BitRateKbps} kbps, title \"{live?.Title}\")");
+                return;
+            }
+            catch (Exception ex) when (ex is IOException or InvalidDataException or HttpRequestException or NotSupportedException)
+            {
+                errors.Add($"{station.Name}: {ex.Message}");
+            }
+        }
+        Assert.Fail($"No {kind} station played: " + string.Join("; ", errors));
+    }
+
     [Fact]
     public void ListsAndOpensTheOutputs()
     {

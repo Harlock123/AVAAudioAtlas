@@ -71,8 +71,9 @@ proper releases.
   Bluetooth output OpenAL sees, moved to while playing without a break, and remembered (falling back to
   the default when it's gone). On Linux with PipeWire that includes AirPlay speakers once PipeWire's
   RAOP module offers them. On macOS the button is hidden: choose the output in System Settings → Sound.
-- **Every stream AVAOmarchyAMP plays**: MP3 decoded in managed code with ICY "now playing" titles;
-  AAC, Ogg, Opus, FLAC and HLS through `ffmpeg`; M3U and PLS playlists followed; pages on YouTube and
+- **Every stream AVAOmarchyAMP plays**: MP3 decoded in managed code, AAC, AAC+, Ogg, Opus, FLAC and
+  HLS by the FFmpeg built into the program (nothing to install), all with ICY "now playing" titles when
+  the station sends them; M3U and PLS playlists followed; pages on YouTube and
   similar sites through `yt-dlp`; a dropped stream reconnects by itself, up to three times, and one that
   goes quiet (no sound for 20 seconds, or none 15 seconds after answering) counts as dropped. When
   Radio Browser's resolved address fails, the station's own published one is tried. A station that
@@ -156,11 +157,18 @@ o.window("^(AVAAudioAtlas)$", { float = true, center = true, size = { 1180, 760 
 |---|---|
 | ![The list under the globe](docs/manual/images/narrow.png) | ![The list beside the globe, narrower](docs/manual/images/medium.png) |
 
-## Optional helpers
+## Nothing to install
 
-Most stations send MP3, which needs nothing else. [ffmpeg](https://ffmpeg.org) plays AAC, Ogg,
-Opus and HLS stations; [yt-dlp](https://github.com/yt-dlp/yt-dlp) plays the odd station that is a
-web page. Both are found on the `PATH` (and Homebrew's folders on macOS, `~/.local/bin` on Linux).
+Each download is one program file. Everything it plays with is packed inside, unpacked to a temporary
+folder when it starts: OpenAL Soft for the sound, and a small audio-only build of
+[FFmpeg](https://ffmpeg.org) 9.1 for AAC and AAC+ (about a quarter of all stations), Ogg Vorbis, Opus,
+FLAC and HLS. FFmpeg runs inside the program, not as a helper program, so it works on machines that
+don't allow installing or starting other software.
+
+One optional helper: [yt-dlp](https://github.com/yt-dlp/yt-dlp) plays the odd station that is really a
+web page (YouTube and similar), found on the `PATH` (and Homebrew's folders on macOS, `~/.local/bin` on
+Linux). A development build without the built-in FFmpeg (see `native/ffmpeg/README.md`) uses an
+installed `ffmpeg` instead.
 
 ## Where things are kept
 
@@ -170,8 +178,7 @@ web page. Both are found on the `PATH` (and Homebrew's folders on macOS, `~/.loc
   never overwritten silently.
 - Station lists (the world and each country, fresh for 12 hours) and logos: `~/.cache/AVAAudioAtlas`
   (`%LOCALAPPDATA%\AVAAudioAtlas\Cache`, `~/Library/Caches/AVAAudioAtlas`).
-- A log, `AVAAudioAtlas.log`, in that same folder: why stations didn't play, with ffmpeg's own error
-  lines. Past 1 MB it's kept as `AVAAudioAtlas.log.old` and a new one starts. Stream addresses in it
+- A log, `AVAAudioAtlas.log`, in that same folder: why stations didn't play. Past 1 MB it's kept as `AVAAudioAtlas.log.old` and a new one starts. Stream addresses in it
   can carry a station's play token, so look before sharing it.
 
 ## Data and privacy
@@ -200,7 +207,8 @@ The GitHub workflow builds and tests every push, publishes single-file builds fo
 
 ```
 src/AudioAtlas.Core    Stations, the Radio Browser client, the world map and globe maths, settings, caches, logos
-src/AudioAtlas.Audio   Playback: AVAOmarchyAMP's engine (OpenAL Soft, NLayer, NVorbis, ffmpeg, yt-dlp)
+src/AudioAtlas.Audio   Playback: AVAOmarchyAMP's engine (OpenAL Soft, NLayer, NVorbis, built-in FFmpeg, HLS, yt-dlp)
+native/ffmpeg          The built-in FFmpeg: its C shim and the script that cross-compiles it for every platform
 src/AudioAtlas.App     The Avalonia app: the globe control, the window, the view model, themes
 tests/AudioAtlas.Tests xUnit: the core, Radio Browser (faked), and the real window headless
 docs/manual            The user guide and its pictures

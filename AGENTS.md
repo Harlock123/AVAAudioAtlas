@@ -40,6 +40,7 @@ docs/manual/build.sh                                # pictures (WindowTests with
     fresh 12 h), `Favicons` (logos: public addresses only via `ConnectCallback`, 1 MB, image magic).
   - Copied from AVAOmarchyAMP: `Equalizer`, `TimeStretcher`, `PlaylistFiles`, `Programs`,
     `ThemePalette`, `BuiltInThemes`; `YtDlp` trimmed to resolving; `Playlist` cut to its extensions.
+- `native/ffmpeg`: the built-in FFmpeg's shim and build script (see the rule below).
 - `src/AudioAtlas.Audio`: AVAOmarchyAMP's `OmarchyAmp.Audio`, copied (fix both). Both have the output
   picker's `IPlayer.CanChooseOutput`/`OutputDevice`/`SetOutputDevice` (OpenAL Soft's `alcReopenDeviceSOFT`:
   the sound moves without stopping) and `CreateOrSilent(deviceName)`, and both turn it off on macOS
@@ -88,9 +89,21 @@ docs/manual/build.sh                                # pictures (WindowTests with
   the station's published one) before the reconnects; after the last, `Fail` sets `Outage` (Core: the
   sign, headline and explanation from our own error messages) and the window shows the card over
   everything but the controls page. Any next step clears it. The engine turns silence into errors:
-  `HttpSource` gives an MP3 station 15 s for its first frame, ffmpeg gets `-rw_timeout`, and
+  `HttpSource` gives a station 15 s for its first audio (MP3 or built-in FFmpeg), ffmpeg gets `-rw_timeout`, and
   `BufferedDecoder` ends a live stream that has buffered nothing for 20 s, so the reconnect path runs.
   Trace output goes to `LogFile` (`AVAAudioAtlas.log` in the cache folder).
+- **The built-in FFmpeg** (`LibAv`, `LibAvDecoder`, `HlsStream`) decodes everything but MP3, Ogg Vorbis and WAV,
+  in-process: locked-down machines forbid installing or starting helper programs, which is why nothing may
+  depend on one. `native/ffmpeg/build.sh` cross-compiles (Zig) a minimal, audio-only, LGPL FFmpeg plus
+  `avashim.c` into one library per platform, exporting only `ava_*` with plain C types (C# never touches
+  FFmpeg's structs); CI's `native` job builds it, cached on `native/ffmpeg/**`, and the rest download it
+  into `src/AudioAtlas.Audio/native/<rid>/` (git-ignored). Locally: `native/ffmpeg/build.sh system`.
+  The app does all networking: FFmpeg gets bytes through a read callback (and seek, for files), so
+  there's no TLS in it, ICY titles work for AAC, and HLS is `HlsStream` in C#. Callbacks catch everything;
+  `LibAvDecoder.Dispose` closes the stream first and frees FFmpeg only once a read has come back. Keep
+  the GPL and non-free parts out of `build.sh` (no `--enable-gpl`/`--enable-nonfree`), add a codec there
+  with a fixture in `tests/.../Fixtures/audio`, and change the shim's `AVA_ABI` with any signature.
+  `FfmpegDecoder` (an installed ffmpeg) is only the fallback when the library is missing.
 - **Station text is community supplied.** Show it as text only; `Station` bounds every field and
   accepts only http(s) addresses and UUID-shaped ids.
 - **Logos never reach private addresses**: `Favicons.IsPublic` is checked in the connect callback

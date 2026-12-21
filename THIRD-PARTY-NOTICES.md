@@ -8,6 +8,7 @@ AVAAudioAtlas is MIT-licensed (see LICENSE). It uses or ships with the following
 | [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet) | MVVM helpers | MIT |
 | [Silk.NET](https://github.com/dotnet/Silk.NET) (OpenAL bindings, device enumeration and native packages) | Audio output | MIT |
 | [OpenAL Soft](https://github.com/kcat/openal-soft) | Audio output (native library, dynamically loaded) | LGPL-2.0-or-later, see `src/AudioAtlas.Audio/native/COPYING-openal-soft.txt` |
+| [FFmpeg](https://ffmpeg.org) 9.1 (libavformat, libavcodec, libswresample, libavutil) | Decoding AAC, Ogg, Opus, FLAC, HLS and the rest (native library `avaffmpeg`, dynamically loaded) | LGPL-2.1-or-later, see `licenses/FFmpeg-LGPL-2.1.txt` and below |
 | [NLayer](https://github.com/naudio/NLayer) | MP3 decoding | MIT |
 | [NVorbis](https://github.com/NVorbis/NVorbis) | Ogg Vorbis decoding | MIT |
 | [Inter](https://rsms.me/inter/) (via Avalonia.Fonts.Inter) | Fallback UI font | SIL OFL 1.1 |
@@ -28,8 +29,19 @@ Python); nothing is linked.
 **AVAOmarchyAMP.** The audio engine (`src/AudioAtlas.Audio`) and the theme code are copied from
 [AVAOmarchyAMP](https://github.com/Harlock123/AVAOmarchyAMP) (MIT), the same author's player.
 
-`ffmpeg` and `yt-dlp`, when installed, are run as separate programs for stations that send AAC,
-Ogg, Opus or HLS, and for pages on sites like YouTube. They aren't distributed with AVAAudioAtlas.
+**FFmpeg.** The program carries a library, `avaffmpeg` (`libavaffmpeg.so`, `avaffmpeg.dll` or
+`libavaffmpeg.dylib`), built from the unmodified FFmpeg 9.1 release
+(https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz) with only LGPL parts: no GPL or non-free code, no
+external libraries. It is FFmpeg's libavformat, libavcodec, libswresample and libavutil, linked with a
+small shim, `native/ffmpeg/avashim.c` (MIT, part of this project), and it's loaded at run time, never
+linked into the .NET code. `native/ffmpeg/build.sh` holds the exact configuration and rebuilds it; to use
+a modified FFmpeg, rebuild the library with it and publish the program again (its source is public), or
+replace the library in the folder the program unpacks itself to. FFmpeg is a trademark of Fabrice Bellard,
+originator of the FFmpeg project.
+
+`yt-dlp`, when installed, is run as a separate program for stations that are pages on sites like
+YouTube. It isn't distributed with AVAAudioAtlas. A development build without the built-in FFmpeg runs an
+installed `ffmpeg` the same way.
 
 Online services, used at run time:
 

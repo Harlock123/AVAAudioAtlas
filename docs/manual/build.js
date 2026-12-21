@@ -140,7 +140,7 @@ Bullets([
   "**Random tuning** that avoids the stations you played lately.",
   "**Favourites and history**, kept between runs.",
   "**The player**: the station's logo, what it's playing now (click it to copy), volume, mute, and on Linux and Windows a choice of audio output: speakers, headphones, HDMI, Bluetooth, or AirPlay speakers on Linux.",
-  "**Every stream it can get**: MP3 stations are decoded by the app itself; AAC, Ogg, Opus and HLS stations through ffmpeg; playlists (M3U, PLS) are followed; a dropped stream reconnects by itself. The same engine as AVAOmarchyAMP.",
+  "**Every stream it can get**: MP3 stations are decoded by the app itself, and AAC, AAC+, Ogg, Opus, FLAC and HLS stations by the FFmpeg built into it, so there's nothing to install; playlists (M3U, PLS) are followed; a dropped stream reconnects by itself. The same engine as AVAOmarchyAMP.",
   "**Themes**: your Omarchy theme, followed when you switch it, or sixteen built-in themes, light and dark.",
 ]);
 H2("Where it comes from");
@@ -173,13 +173,9 @@ Note("On Windows, SmartScreen may ask you to confirm: choose **More info**, then
 H2("In the app launcher (Linux)");
 P("To list AVAAudioAtlas in your app launcher (Omarchy's included) with its icon, run this once from its folder. Run it again if you move the program; `uninstall-desktop` takes it out. On Windows and macOS the program has its icon already.");
 Code(["./AVAAudioAtlas install-desktop"]);
-H2("Optional helpers");
-P("Most stations send MP3, which AVAAudioAtlas decodes itself. Two free programs, if installed, let it play the rest:");
-Bullets([
-  "**ffmpeg** plays stations that send AAC, Ogg, Opus or HLS. Install it with your package manager (`sudo pacman -S ffmpeg`, `sudo apt install ffmpeg`, `brew install ffmpeg`, or `winget install ffmpeg`).",
-  "**yt-dlp** plays a station whose address turns out to be a web page on YouTube, SoundCloud and similar sites. Few stations need it.",
-]);
-P("Without them those stations say they can't be played, and everything else works.");
+H2("Nothing else to install");
+P("The program is one file with everything it plays with inside: OpenAL Soft for the sound, and FFmpeg for the stations that don't send MP3 (AAC and AAC+, about a quarter of them, then Ogg, Opus, FLAC and HLS). FFmpeg runs inside AVAAudioAtlas rather than as a separate program, so it works on machines that don't allow installing software, such as many work computers.");
+P("One optional helper: **yt-dlp** plays a station whose address turns out to be a web page on YouTube, SoundCloud and similar sites. Few stations need it; without it, those few say they can't be played."); 
 
 H1("The window");
 P("The window has three parts: the header across the top, the globe on the left, and the station list with the player on the right.");
@@ -269,13 +265,13 @@ Img("outage.png", "A station that won't play: the card over the window, with the
 P("Close up, the card says which station it is, what probably happened, and the exact reason:");
 Img("outage-card.png", "The card for a station that didn't answer: Nobody's home.", 3.6);
 Bullets([
-  "*It needs ffmpeg*: the station sends AAC, Ogg, Opus or HLS (chapter 3).",
+  "*This station's stream is protected (DRM)*: it's an HLS stream encrypted for paying listeners, which no free player can open.",
   "*The server said 404* (or another number): the station's address has gone; Radio Browser usually catches up within a day.",
   "*Can't connect* or *The station didn't answer*: the station is down, or your network blocks it.",
   "*The station answered but sent no audio* or *went quiet*: it's overloaded, between programmes, or doesn't stream to your country.",
 ]);
 H2("What it can play");
-P("Anything AVAOmarchyAMP can: MP3 streams with their now-playing titles (decoded by the app itself); AAC, AAC+, Ogg Vorbis, Opus, FLAC and HLS streams through ffmpeg; M3U and PLS playlists (the first stream in them); and, through yt-dlp, a station that is really a page on YouTube or a similar site.");
+P("Anything AVAOmarchyAMP can: MP3 streams with their now-playing titles (decoded by the app itself); AAC, AAC+, Ogg Vorbis, Opus, FLAC and HLS streams through the FFmpeg built into it, with now-playing titles when an AAC station sends them; M3U and PLS playlists (the first stream in them); and, through yt-dlp, a station that is really a page on YouTube or a similar site.");
 
 H1("Random tuning");
 P("Press the shuffle button in the header, or R, to tune a random station from anywhere in the world. It avoids the last thirty you played, and the globe turns to wherever it lands. Next and Previous then move through the other stations of the same random draw.");
@@ -418,8 +414,8 @@ H3("The globe is empty.");
 P("The first time, the stations come from Radio Browser, which needs the internet. If it can't be reached the list says so; favourites and history still play. Once it has worked, the stations are kept and appear at once, even offline.");
 H3("There's no sound.");
 P("Check the volume, mute, and the output (chapter 11): **System default** is the safest choice. If the app couldn't open any sound output, the player says so.");
-H3("A station says it needs ffmpeg.");
-P("It sends AAC, Ogg, Opus or HLS. Install ffmpeg (chapter 3) and press play again.");
+H3("A station says it's not audio this player can read.");
+P("The address gave something other than sound: often a station's web page, or a format no radio player knows. Try the next station; the station's own website may have a working address to add to your favourites."); 
 H3("Why is a station in the wrong part of its country?");
 P("A hollow ring is a station that doesn't publish where it is: it's placed inside its state or province when it names one (US and Canada), otherwise anywhere in its country (chapter 5). Rest the pointer on it: the tooltip says *Approximate location* and where it was placed. A solid dot in an odd place is the station's own published position; you can correct it on radio-browser.info.");
 H3("Why isn't a station I know on the globe?");
@@ -437,7 +433,7 @@ H1("Licence and acknowledgements");
 P("AVAAudioAtlas is open source under the MIT licence, by Lonnie Watson.");
 Bullets([
   "Its look and behaviour follow **Omarchy Radio Atlas** by Akshar Patel (github.com/AksharP5/omarchy-radio-atlas, MIT licence): the globe, its colours and motion, the way stations without a position are placed, the map files and the window's layout.",
-  "Its sound comes from AVAOmarchyAMP's engine: OpenAL Soft (by Silk.NET), NLayer for MP3, NVorbis for Ogg Vorbis, and FFmpeg and yt-dlp when installed.",
+  "Its sound comes from AVAOmarchyAMP's engine: OpenAL Soft (by Silk.NET), NLayer for MP3, NVorbis for Ogg Vorbis, a built-in FFmpeg (LGPL) for the rest, and yt-dlp when installed.",
   "Built with .NET 10 and Avalonia, with CommunityToolkit.Mvvm. The font is JetBrains Mono (SIL Open Font License).",
   "Stations from Radio Browser (radio-browser.info), a free, community-run directory. The station names in the pictures are real; the song title is made up.",
   "Map data, countries and US and Canadian states and provinces, from Natural Earth (naturalearthdata.com), in the public domain.",

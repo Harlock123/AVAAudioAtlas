@@ -11,3 +11,8 @@ artifacts/
 soak-failures/
 trailer-out/
 node_modules/
+
+# Built by native/ffmpeg/build.sh (CI builds and caches them)
+src/AudioAtlas.Audio/native/*/libavaffmpeg.*
+src/AudioAtlas.Audio/native/*/avaffmpeg.*
+native/ffmpeg/.cache/

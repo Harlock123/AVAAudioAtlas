@@ -15,7 +15,7 @@ public static class AudioDecoders
         ".wav" => new WavDecoder(path),
         ".ogg" or ".oga" => new VorbisDecoder(path),
         ".mp3" => new Mp3Decoder(path),
-        _ => new FfmpegDecoder(path),
+        _ => LibAv.IsAvailable ? LibAvDecoder.OpenFile(path) : new FfmpegDecoder(path),
     };
 }
 
