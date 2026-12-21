@@ -97,7 +97,9 @@ docs/manual/build.sh                                # pictures (WindowTests with
   depend on one. `native/ffmpeg/build.sh` cross-compiles (Zig) a minimal, audio-only, LGPL FFmpeg plus
   `avashim.c` into one library per platform, exporting only `ava_*` with plain C types (C# never touches
   FFmpeg's structs); CI's `native` job builds it, cached on `native/ffmpeg/**`, and the rest download it
-  into `src/AudioAtlas.Audio/native/<rid>/` (git-ignored). Locally: `native/ffmpeg/build.sh system`.
+  into `src/AudioAtlas.Audio/native/<rid>/` (git-ignored). `Directory.Build.targets` adds it to the programs (app and tests),
+  not the Audio library, which the SDK builds without the RuntimeIdentifier; `check_single_file.py` checks that
+  each packed library's machine matches the program's. Locally: `native/ffmpeg/build.sh system`.
   The app does all networking: FFmpeg gets bytes through a read callback (and seek, for files), so
   there's no TLS in it, ICY titles work for AAC, and HLS is `HlsStream` in C#. Callbacks catch everything;
   `LibAvDecoder.Dispose` closes the stream first and frees FFmpeg only once a read has come back. Keep

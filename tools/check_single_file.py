@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Checks a published single-file program: the files named must be packed inside it, and nothing but the
-program (and debug symbols) may sit beside it.
+"""Checks a published single-file program: the files named must be packed inside it, built for the same machine
+as the program (an x64 library in an arm64 program won't load), and nothing but the program (and debug symbols)
+may sit beside it.
 
     tools/check_single_file.py publish/win-x64/AVAAudioAtlas.exe soft_oal.dll
 
@@ -23,6 +24,19 @@ def read_string(data, pos):
             return data[pos:pos + length].decode("utf-8"), pos + length
 
 
+def machine(data, at=0):
+    """The machine an ELF, PE or Mach-O file is for, from its header; None for anything else."""
+    head = data[at:at + 4]
+    if head == b"\x7fELF":
+        return "elf-%d" % struct.unpack_from("<H", data, at + 18)[0]
+    if head[:2] == b"MZ":
+        pe = at + struct.unpack_from("<I", data, at + 0x3C)[0]
+        return "pe-%#x" % struct.unpack_from("<H", data, pe + 4)[0]
+    if head in (b"\xcf\xfa\xed\xfe", b"\xce\xfa\xed\xfe"):
+        return "macho-%#x" % struct.unpack_from("<I", data, at + 4)[0]
+    return None
+
+
 def bundled_files(path):
     data = open(path, "rb").read()
     at = data.find(SIGNATURE)
@@ -33,21 +47,26 @@ def bundled_files(path):
     _bundle_id, pos = read_string(data, pos)
     if major >= 2:
         pos += 4 * 8 + 8  # deps.json and runtimeconfig.json offset and size, flags
-    names = []
+    files = {}
     for _ in range(count):
+        offset, _size = struct.unpack_from("<qq", data, pos)
+        compressed = struct.unpack_from("<q", data, pos + 16)[0] if major >= 6 else 0
         pos += 8 * (3 if major >= 6 else 2) + 1
         name, pos = read_string(data, pos)
-        names.append(name)
-    return names
+        # A compressed file's header can't be read without unpacking it; leave its machine unknown.
+        files[name] = None if compressed else machine(data, offset)
+    return files, machine(data)
 
 
 def main():
     program, wanted = sys.argv[1], sys.argv[2:]
-    names = bundled_files(program)
+    names, program_machine = bundled_files(program)
     failed = False
     for name in wanted:
-        if name in names:
-            print(f"{name}: packed inside {os.path.basename(program)}")
+        if name in names and names[name] not in (None, program_machine):
+            print(f"::error::{name} is built for {names[name]}, but {program} for {program_machine}"); failed = True
+        elif name in names:
+            print(f"{name}: packed inside {os.path.basename(program)} ({names[name] or 'machine unknown'})")
         else:
             print(f"::error::{name} is not packed inside {program}"); failed = True
     folder = os.path.dirname(program) or "."
