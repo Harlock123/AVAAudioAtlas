@@ -8,7 +8,7 @@ may sit beside it.
 Reads the bundle's manifest as the .NET host does (format 2 and up): the 8 bytes before the bundle signature
 give the manifest's offset; each entry is offset, size, compressed size (format 6), type and a path.
 """
-import os, struct, sys
+import os, struct, sys, zlib
 
 SIGNATURE = bytes.fromhex("8b1202b96a612038727b930214d7a03213f5b9e6efae3318ee3b2dce24b36aae")
 # Beside the program is fine: debug symbols the SDK leaves for native libraries it packed.
@@ -53,8 +53,9 @@ def bundled_files(path):
         compressed = struct.unpack_from("<q", data, pos + 16)[0] if major >= 6 else 0
         pos += 8 * (3 if major >= 6 else 2) + 1
         name, pos = read_string(data, pos)
-        # A compressed file's header can't be read without unpacking it; leave its machine unknown.
-        files[name] = None if compressed else machine(data, offset)
+        # A compressed file (EnableCompressionInSingleFile) is raw deflate: unpacking its start gives the header.
+        head = zlib.decompressobj(-15).decompress(data[offset:offset + compressed], 4096) if compressed else None
+        files[name] = machine(head) if compressed else machine(data, offset)
     return files, machine(data)
 
 
@@ -66,7 +67,7 @@ def main():
         if name in names and names[name] not in (None, program_machine):
             print(f"::error::{name} is built for {names[name]}, but {program} for {program_machine}"); failed = True
         elif name in names:
-            print(f"{name}: packed inside {os.path.basename(program)} ({names[name] or 'machine unknown'})")
+            print(f"{name}: packed inside {os.path.basename(program)} ({names[name] or 'not a native library'})")
         else:
             print(f"::error::{name} is not packed inside {program}"); failed = True
     folder = os.path.dirname(program) or "."
