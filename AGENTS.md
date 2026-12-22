@@ -105,7 +105,8 @@ docs/manual/build.sh                                # pictures (WindowTests with
   `LibAvDecoder.Dispose` closes the stream first and frees FFmpeg only once a read has come back. Keep
   the GPL and non-free parts out of `build.sh` (no `--enable-gpl`/`--enable-nonfree`), add a codec there
   with a fixture in `tests/.../Fixtures/audio`, and change the shim's `AVA_ABI` with any signature.
-  `FfmpegDecoder` (an installed ffmpeg) is only the fallback when the library is missing.
+  An installed `ffmpeg` (`FfmpegDecoder`) is the fallback when the library is missing, or when it turns a
+  file down (`AudioDecoders.OpenWithFfmpeg`).
 - **Station text is community supplied.** Show it as text only; `Station` bounds every field and
   accepts only http(s) addresses and UUID-shaped ids.
 - **Logos never reach private addresses**: `Favicons.IsPublic` is checked in the connect callback

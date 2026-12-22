@@ -24,6 +24,30 @@ public class LibAvTests
     }
 
     [Fact]
+    public void AFileTheBuiltInOneRejectsGoesToAnInstalledFfmpeg()
+    {
+        RequireLibAv();
+        // Not audio at all, so the built-in FFmpeg turns it down, as it would a codec left out of the build.
+        var path = Path.Combine(Path.GetTempPath(), $"atlas-not-audio-{Guid.NewGuid():N}.flac");
+        File.WriteAllText(path, string.Concat(Enumerable.Repeat("this is not a FLAC file\n", 200)));
+        try
+        {
+            if (FfmpegDecoder.Find("ffmpeg") is null)
+            {
+                // Nothing to fall back to: the built-in one's reason stands.
+                Assert.Throws<InvalidDataException>(() => AudioDecoders.Open(path));
+                return;
+            }
+            using var decoder = AudioDecoders.Open(path);
+            Assert.IsType<FfmpegDecoder>(decoder);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
     public void TheLibraryLoads()
     {
         RequireLibAv();
