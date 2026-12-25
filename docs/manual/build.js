@@ -293,7 +293,7 @@ H2("Volume");
 P("Drag the slider, scroll over it, or press + and −. The speaker mutes and unmutes (M); moving the slider unmutes too. The volume is remembered.");
 H2("Audio output");
 P("On Linux and Windows the output button, beside the slider, lists every place the sound can go: **System default** (whatever your computer is set to use, followed as it changes), then each speaker, headphone, HDMI, USB and Bluetooth output the computer has. The list is read each time it opens, so headphones plugged in a moment ago are there. The one in use has a tick. Choose another and the sound moves there without a break.");
-P("The choice is remembered. If that output isn't there next time (a headset unplugged, say), the app plays through the system default instead, and lists the missing one as *not connected* so you can choose it again when it's back.");
+P("The choice is remembered. If that output isn't there next time (a headset unplugged, say), the app plays through the system default instead, and lists the missing one as *not connected* so you can choose it again when it's back. If the output goes while something plays, the sound moves to the default and carries on; with no output at all the app waits for one.");
 Note("On macOS there is no output button: the sound goes wherever System Settings › Sound sends it, so choose the output there.");
 H2("AirPlay speakers on Linux");
 P("On Linux with PipeWire, AirPlay speakers appear in the list once PipeWire offers them (Radio Atlas plays to them the same way). On Arch Linux, install `pipewire-zeroconf`, turn on its AirPlay (RAOP) discovery and restart PipeWire:");

@@ -73,6 +73,12 @@ docs/manual/build.sh                                # pictures (WindowTests with
 
 ## Rules that keep it working
 
+- **The output can go at any moment** (unplugged, Bluetooth off, sleep, a driver restart; common on Windows).
+  OpenAL then stops the source and calls every queued buffer played at once, for good, and refilling it races silently
+  through the track. So `PumpOnce` asks `LostOutput` (`ALC_CONNECTED`) before recycling buffers: it leaves the
+  queue alone, reopens the picked output or else the default, trying once a second, and plays on from the buffer that
+  was cut off. To see it on Linux, play to a private PipeWire (its own `XDG_RUNTIME_DIR`, a null sink,
+  `ALSOFT_DRIVERS=pulse`) and kill that server.
 - **Never block the UI thread on the network.** Radio Browser, logos and stream opening are awaited;
   `_listCts` cancels a list load that a newer one replaced, and `_generation` discards a station that
   finished connecting after the user picked another (as in AVAOmarchyAMP). Keep both checks.

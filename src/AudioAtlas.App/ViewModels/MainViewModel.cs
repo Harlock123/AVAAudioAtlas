@@ -814,6 +814,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         TrackLine = artist.Length > 0 ? $"{artist} — {title}" : title;
         if (_error is not null || _connecting || _player.State == PlaybackState.Paused) return;
         if (_player.State != PlaybackState.Playing) return;
+        if (_player.OutputLost) { SetPlayerStatus("No audio output. Waiting for one…"); return; }
         if (_player.IsBuffering) { SetPlayerStatus("Buffering…"); return; }
         _reconnects = 0;
         var kind = _player.IsLive ? "Live" : _player.Duration is { } d ? $"{(int)_player.Position.TotalMinutes}:{_player.Position.Seconds:00} / {(int)d.TotalMinutes}:{d.Seconds:00}" : "Playing";
