@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using AudioAtlas.App;
 using AudioAtlas.App.Controls;
 using AudioAtlas.App.Services;
@@ -47,9 +48,10 @@ public sealed class WindowTests
         var browser = new RadioBrowser(new HttpClient(fake), ["de1.test"]);
         var settings = new AtlasSettings { Volume = 0.72 };
         var unreachable = new System.Collections.Concurrent.ConcurrentDictionary<string, bool>(); // addresses that "don't answer"
+        List<string> outputNames = ["OpenAL Soft on Built-in Audio Analog Stereo", "OpenAL Soft on HDMI / DisplayPort 1"];
         var vm = new MainViewModel(player, settings, Path.Combine(temp, "settings.json"), browser,
             new StationCache(Path.Combine(temp, "cache")), new Favicons(Path.Combine(temp, "logos"), new HttpClient(new NoLogos())),
-            createPlayer: _ => new ShotPlayer { CanReopen = true }, listOutputs: () => ["OpenAL Soft on Built-in Audio Analog Stereo", "OpenAL Soft on HDMI / DisplayPort 1"],
+            createPlayer: name => new ShotPlayer { CanReopen = true, OutputDevice = name }, listOutputs: () => outputNames,
             openStream: url => unreachable.ContainsKey(url) ? throw new IOException("The station didn't answer.") : new Silence())
         {
             ReconnectStep = TimeSpan.FromMilliseconds(20),
@@ -160,6 +162,35 @@ public sealed class WindowTests
             Assert.Same(moving, vm.Player);
             Assert.Equal("OpenAL Soft on Built-in Audio Analog Stereo", vm.Player.OutputDevice);
             Assert.Equal(PlaybackState.Playing, vm.Player.State);
+            // The button says where the sound goes, and its menu lists the choices with that one ticked.
+            var outputButton = w.FindControl<Button>("OutputButton")!;
+            string? ButtonText() => outputButton.GetVisualDescendants().OfType<TextBlock>().Single().Text;
+            Settle();
+            Assert.Equal("Output: Built-in Audio Analog Stereo", ButtonText());
+            if (vm.CanChooseOutput)
+            {
+                outputButton.RaiseEvent(new global::Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+                Settle();
+                var items = w.GetVisualDescendants().OfType<MenuItem>().ToList();
+                Assert.Equal(["AUDIO OUTPUT", "System default", "Built-in Audio Analog Stereo", "HDMI / DisplayPort 1"], items.Select(i => i.Header as string));
+                Assert.Equal([false, false, true, false], items.Select(i => i.Icon is not null));
+                Shot(w, shots, "output-menu");
+                w.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null);
+                Settle();
+                Assert.Empty(w.GetVisualDescendants().OfType<MenuItem>());
+            }
+            // It's unplugged, and the player moved to the default: the button says so, and the choice is kept for when it's back.
+            var builtIn = outputNames[0];
+            outputNames.RemoveAt(0);
+            ((ShotPlayer)moving).OutputDevice = null;
+            Until(() => ButtonText() == "Output: Default");
+            Assert.Equal(builtIn, settings.OutputDevice);
+            Assert.Equal([new("System default", true, true), new("HDMI / DisplayPort 1", false, true), new("Built-in Audio Analog Stereo (not connected)", false, false)],
+                vm.Outputs().Select(o => new ValueTuple<string, bool, bool>(o.Label, o.IsCurrent, o.IsConnected)));
+            outputNames.Insert(0, builtIn);
+            vm.ChooseOutput(builtIn);
+            Assert.Same(moving, vm.Player);
+            Assert.Equal(builtIn, vm.Player.OutputDevice);
             vm.ChooseOutput(null);
             Assert.Same(moving, vm.Player);
             Assert.Null(settings.OutputDevice);
@@ -246,7 +277,6 @@ public sealed class WindowTests
                 Settle();
                 Assert.Equal(arrangement, w.CurrentArrangement);
                 var side = w.FindControl<Grid>("Side")!;
-                var outputButton = w.FindControl<Button>("OutputButton")!;
                 var corner = outputButton.TranslatePoint(new Point(outputButton.Bounds.Width, outputButton.Bounds.Height), w)!.Value;
                 Assert.True(corner.X <= width + 0.5 && corner.Y <= height + 0.5, $"{width}x{height}: the output button ends at {corner}");
                 Assert.True(side.Bounds.Width >= 280, $"{width}x{height}: the list is only {side.Bounds.Width} wide");
@@ -352,7 +382,7 @@ public sealed class WindowTests
 
         /// <summary>True to move outputs in place, as OpenAlPlayer does with OpenAL Soft's reopen.</summary>
         public bool CanReopen { get; init; }
-        public string? OutputDevice { get; private set; }
+        public string? OutputDevice { get; set; }
         public bool SetOutputDevice(string? name)
         {
             if (!CanReopen) return false;

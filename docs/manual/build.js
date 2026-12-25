@@ -139,7 +139,7 @@ Bullets([
   "**Search**: station names, countries and tags (genres) at once, with instant results from what's already loaded.",
   "**Random tuning** that avoids the stations you played lately.",
   "**Favourites and history**, kept between runs.",
-  "**The player**: the station's logo, what it's playing now (click it to copy), volume, mute, and on Linux and Windows a choice of audio output: speakers, headphones, HDMI, Bluetooth, or AirPlay speakers on Linux.",
+  "**The player**: the station's logo, what it's playing now (click it to copy), volume, mute, and on Linux and Windows the **Output** button, a choice of audio output: speakers, headphones, HDMI, Bluetooth, or AirPlay speakers on Linux.",
   "**Every stream it can get**: MP3 stations are decoded by the app itself, and AAC, AAC+, Ogg, Opus, FLAC and HLS stations by the FFmpeg built into it, so there's nothing to install; playlists (M3U, PLS) are followed; a dropped stream reconnects by itself. The same engine as AVAOmarchyAMP.",
   "**Themes**: your Omarchy theme, followed when you switch it, or sixteen built-in themes, light and dark.",
 ]);
@@ -246,7 +246,7 @@ Note("If part of Radio Browser doesn't answer, the list says so and shows what d
 
 H1("Playing a station");
 P("Click a station in the list, or its signal on the globe, to play it. The player shows its logo (when the station has one), its name, and what it's playing now, when the station says.");
-Img("player-panel.png", "The player: logo, station, the song now playing, and the state; the controls; volume and audio output.", 4);
+Img("player-panel.png", "The player: logo, station, the song now playing, and the state; the controls and volume; and the Output button.", 4);
 TableOf(["Control", "What it does"], [
   ["Previous, next", "The station before or after it in the list it was played from (up to 500 around it, wrapping round)."],
   ["Play / pause (Space)", "Pauses a station, or plays it again. With nothing playing, it plays the station chosen in the list, or a random one."],
@@ -292,9 +292,10 @@ H1("Volume and audio output");
 H2("Volume");
 P("Drag the slider, scroll over it, or press + and −. The speaker mutes and unmutes (M); moving the slider unmutes too. The volume is remembered.");
 H2("Audio output");
-P("On Linux and Windows the output button, beside the slider, lists every place the sound can go: **System default** (whatever your computer is set to use, followed as it changes), then each speaker, headphone, HDMI, USB and Bluetooth output the computer has. The list is read each time it opens, so headphones plugged in a moment ago are there. The one in use has a tick. Choose another and the sound moves there without a break.");
-P("The choice is remembered. If that output isn't there next time (a headset unplugged, say), the app plays through the system default instead, and lists the missing one as *not connected* so you can choose it again when it's back. If the output goes while something plays, the sound moves to the default and carries on; with no output at all the app waits for one.");
-Note("On macOS there is no output button: the sound goes wherever System Settings › Sound sends it, so choose the output there.");
+P("On Linux and Windows the **Output** button, under the volume, says where the sound is going (*Output: Default*, or the output you chose). Click it for a list of every place the sound can go: **System default** (whatever your computer is set to use, followed as it changes), then each speaker, headphone, HDMI, USB and Bluetooth output the computer has. The list is read each time it opens, so headphones plugged in a moment ago are there. The one in use has a tick. Choose another and the sound moves there without a break.");
+Img("output-menu.png", "The Output button and its list, with the output in use ticked.", 4);
+P("The choice is remembered. If that output isn't there next time (a headset unplugged, say), the app plays through the system default instead, and lists the missing one as *not connected* until it's back; then choose it again, or it's used the next time the app starts. If the output goes while something plays, the sound moves to the default and carries on; with no output at all the app waits for one.");
+Note("On macOS there is no Output button: the sound goes wherever System Settings › Sound sends it, so choose the output there.");
 H2("AirPlay speakers on Linux");
 P("On Linux with PipeWire, AirPlay speakers appear in the list once PipeWire offers them (Radio Atlas plays to them the same way). On Arch Linux, install `pipewire-zeroconf`, turn on its AirPlay (RAOP) discovery and restart PipeWire:");
 Code([

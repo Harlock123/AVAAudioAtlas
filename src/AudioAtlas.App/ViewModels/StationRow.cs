@@ -21,8 +21,11 @@ public sealed partial class StationRow(Station station) : ObservableObject
     partial void OnIsFavoriteChanged(bool value) => OnPropertyChanged(nameof(FavoriteTip));
 }
 
-/// <summary>One audio output to choose from; <see cref="Device"/> is null for the system's default.</summary>
-public sealed record OutputChoice(string? Device, string Label, bool IsCurrent);
+/// <summary>
+/// One audio output to choose from; <see cref="Device"/> is null for the system's default. The remembered one is
+/// listed even while it isn't connected, and can't be chosen until it is.
+/// </summary>
+public sealed record OutputChoice(string? Device, string Label, bool IsCurrent, bool IsConnected = true);
 
 /// <summary>One line of the controls page: the keys or gesture, and what it does.</summary>
 public sealed record HelpRow(string Keys, string Action);

@@ -46,7 +46,8 @@ docs/manual/build.sh                                # pictures (WindowTests with
   the sound moves without stopping) and `CreateOrSilent(deviceName)`, and both turn it off on macOS
   (`OpenAlPlayer.OutputChoosable`). The difference: here the list is the static `OutputDevices()` (Silk's
   Enumeration extension), and `MainViewModel.ChooseOutput` falls back to reopening the player and
-  reconnecting the station if the move fails.
+  reconnecting the station if the move fails. The button (`OutputText`) and the tick show the output in use
+  (`IPlayer.OutputDevice`), which isn't the remembered one (`AtlasSettings.OutputDevice`) while that is unplugged.
 - `src/AudioAtlas.App` (assembly `AVAAudioAtlas`): `Controls/GlobeControl` (all globe drawing and
   pointer handling, Radio Atlas's `Globe.qml` in C#), `ViewModels/MainViewModel` (lists, search,
   countries, playing, favourites, outputs), `Views/MainWindow` (layout, keys, menus),

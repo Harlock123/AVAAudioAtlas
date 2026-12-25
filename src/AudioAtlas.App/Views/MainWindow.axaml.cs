@@ -258,7 +258,7 @@ public sealed partial class MainWindow : Window
         var outputs = vm.Outputs();
         foreach (var output in outputs)
         {
-            var item = new MenuItem { Header = output.Label, Icon = output.IsCurrent ? new TextBlock { Text = "✓" } : null };
+            var item = new MenuItem { Header = output.Label, IsEnabled = output.IsConnected, Icon = output.IsCurrent ? new TextBlock { Text = "✓" } : null };
             item.Click += (_, _) => vm.ChooseOutput(output.Device);
             menu.Items.Add(item);
         }

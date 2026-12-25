@@ -67,9 +67,10 @@ proper releases.
 - **The player**: logo, station, what's playing now (split into artist and title; click to copy), live
   state, bit rate and queue; previous and next through the list a station was played from (up to 500
   around it); play/pause, stop, volume and mute.
-- **Audio output** (Linux and Windows): System default, or any speaker, headphone, HDMI, USB or
-  Bluetooth output OpenAL sees, moved to while playing without a break, and remembered (falling back to
-  the default when it's gone). On Linux with PipeWire that includes AirPlay speakers once PipeWire's
+- **Audio output** (Linux and Windows): the **Output** button under the volume, as in AVAOmarchyAMP, says
+  where the sound is going and lists System default and every speaker, headphone, HDMI, USB or Bluetooth
+  output OpenAL sees. The sound moves there while playing without a break, and the choice is remembered
+  (falling back to the default when it's gone). On Linux with PipeWire that includes AirPlay speakers once PipeWire's
   RAOP module offers them. On macOS the button is hidden: choose the output in System Settings → Sound.
 - **Every stream AVAOmarchyAMP plays**: MP3 decoded in managed code, AAC, AAC+, Ogg, Opus, FLAC and
   HLS by the FFmpeg built into the program (nothing to install), all with ICY "now playing" titles when
@@ -135,7 +136,7 @@ every theme as a card in its own colours, tried on live; T steps to the next.
 | `+` / `-` | Volume |
 | `M` | Mute |
 | `T` | Next theme |
-| Speaker-and-waves icon | Choose the audio output |
+| **Output** button | Choose the audio output (Linux and Windows) |
 | Click the track title | Copy it |
 | `?` | Show or hide the controls page |
 | Escape | Close the controls page, clear the search or country, back to the whole world |

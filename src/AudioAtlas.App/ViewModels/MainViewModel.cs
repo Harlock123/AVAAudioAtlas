@@ -68,6 +68,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         TickLoop();
         ApplyVolume();
         Attach(_player);
+        _shownOutput = _player.OutputDevice;
         if (settings.LoadProblem is { } problem) ListStatus = problem;
         if (!player.IsAvailable) PlayerStatus = player.Problem ?? "No sound output.";
     }
@@ -160,7 +161,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         new("+ / −", "Raise or lower the volume"),
         new("M", "Mute or unmute"),
         new("T", "Next theme"),
-        new("Speaker icon", "Choose the audio output"),
+        new("Output button", "Choose the audio output"),
         new("Click the track title", "Copy it"),
         new("Tab / Shift+Tab", "Move between controls, including World / Favorites / Recent"),
         new("?", "Show or hide this page"),
@@ -734,14 +735,30 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void ToggleMute() => IsMuted = !IsMuted;
 
-    /// <summary>"System default" and every output OpenAL can play to, the current one marked.</summary>
+    /// <summary>The output button: "Output: Default", or the output the sound is going to now.</summary>
+    public string OutputText => $"Output: {(_player.OutputDevice is { } d ? CleanDeviceName(d) : "Default")}";
+
+    private string? _shownOutput;
+
+    /// <summary>Renames the output button when the sound has moved: chosen here, or the picked output went and the default took over.</summary>
+    private void RefreshOutput()
+    {
+        if (_shownOutput == _player.OutputDevice) return;
+        _shownOutput = _player.OutputDevice;
+        OnPropertyChanged(nameof(OutputText));
+    }
+
+    /// <summary>
+    /// "System default" and every output OpenAL can play to, the one in use marked; then the remembered one, if it isn't there now.
+    /// </summary>
     public IReadOnlyList<OutputChoice> Outputs()
     {
-        var current = _settings.OutputDevice;
+        var current = _player.OutputDevice;
+        var saved = _settings.OutputDevice;
         var list = new List<OutputChoice> { new(null, "System default", current is null) };
         foreach (var device in _listOutputs())
             list.Add(new OutputChoice(device, CleanDeviceName(device), device == current));
-        if (current is not null && list.All(o => o.Device != current)) list.Add(new OutputChoice(current, CleanDeviceName(current) + " (not connected)", true));
+        if (saved is not null && list.All(o => o.Device != saved)) list.Add(new OutputChoice(saved, CleanDeviceName(saved) + " (not connected)", false, IsConnected: false));
         return list;
     }
 
@@ -761,10 +778,11 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     /// </summary>
     public void ChooseOutput(string? device)
     {
-        if (!CanChooseOutput || device == _settings.OutputDevice) return;
+        // The remembered output isn't always the one in use: it may have gone, and be back to be chosen again.
+        if (!CanChooseOutput || (device == _settings.OutputDevice && device == _player.OutputDevice && _player.IsAvailable)) return;
         _settings.OutputDevice = device;
         RequestSave();
-        if (_player.IsAvailable && _player.SetOutputDevice(device)) return;
+        if (_player.IsAvailable && _player.SetOutputDevice(device)) { RefreshOutput(); return; }
         var wasPlaying = _player.State == PlaybackState.Playing || _connecting;
         _generation++;
         Detach(_player);
@@ -772,6 +790,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _player.Dispose();
         _player = _createPlayer(device);
         Attach(_player);
+        RefreshOutput();
         ApplyVolume();
         if (!_player.IsAvailable) { SetPlayerStatus(_player.Problem ?? "That output can't be opened.", error: true); return; }
         if (wasPlaying && Playing is { } station) { _reconnects = 0; Open(station); }
@@ -808,6 +827,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     /// <summary>The player panel's lines, from the player (four times a second).</summary>
     private void UpdatePlayer()
     {
+        RefreshOutput();
         if (Playing is not { } station) return;
         var now = StationText.NowPlaying(_player.StreamTitle, station.Name);
         var (artist, title) = StationText.TrackParts(now, station.Name);
