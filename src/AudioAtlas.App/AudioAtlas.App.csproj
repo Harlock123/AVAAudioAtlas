@@ -3,7 +3,7 @@
     <OutputType>WinExe</OutputType>
     <RootNamespace>AudioAtlas.App</RootNamespace>
     <AssemblyName>AVAAudioAtlas</AssemblyName>
-    <Version>0.5.1</Version>
+    <Version>0.6.0</Version>
     <SourceRevisionId Condition="'$(SourceRevisionId)' == '' and '$(GITHUB_SHA)' != ''">$(GITHUB_SHA)</SourceRevisionId>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
